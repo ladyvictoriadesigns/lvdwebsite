@@ -239,10 +239,10 @@ export default function Header() {
       {/* ============================================================ */}
       <header 
         ref={headerRef} 
-        className={`fixed top-0 left-0 w-full z-40 px-5 sm:px-6 md:px-12 grid grid-cols-2 md:grid-cols-3 gap-4 items-center pointer-events-none transition-all duration-300 transform-gpu will-change-transform ${getHeaderStyle()}`}
+        className={`fixed top-0 left-0 w-full z-40 px-4 sm:px-6 md:px-12 grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4 items-center pointer-events-none transition-all duration-300 transform-gpu will-change-transform ${getHeaderStyle()}`}
       >
         {/* Left: Brand Logo */}
-        <div className="min-w-0 justify-self-start font-display italic text-base sm:text-lg md:text-xl pointer-events-auto cursor-pointer hover:opacity-75 transition-opacity whitespace-nowrap">
+        <div className="min-w-0 justify-self-start font-display italic text-[13px] min-[400px]:text-sm sm:text-lg md:text-xl pointer-events-auto cursor-pointer hover:opacity-75 transition-opacity whitespace-nowrap">
           <Link href="/" onClick={() => setIsMenuOpen(false)}>
             Lady Victoria Designs
           </Link>
@@ -292,7 +292,7 @@ export default function Header() {
         </nav>
 
         {/* Right: Menu Trigger + Inquire CTA */}
-        <div className="justify-self-end flex gap-6 sm:gap-8 items-center font-body text-[10px] md:text-[11px] uppercase tracking-[0.2em] pointer-events-auto">
+        <div className="justify-self-end flex gap-3 min-[400px]:gap-4 sm:gap-8 items-center font-body text-[10px] md:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.2em] pointer-events-auto">
           {/* Super Menu Trigger */}
           <Magnetic>
             <button 
