@@ -116,9 +116,9 @@ export default function ShopPage() {
       <section id="pre-sale" className="scroll-mt-20 w-full px-6 md:px-12 py-16 md:py-20">
         <div className="max-w-[1440px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-8 md:mb-10">
-            <h2 className="font-body text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-tight leading-[1.1] text-ink max-w-3xl">
+            <h2 className="font-display text-[clamp(2rem,3.8vw,3.25rem)] tracking-tight leading-[1.05] text-ink max-w-4xl text-balance">
               Pre-sale.{" "}
-              <span className="text-ink/45">Reserve today, arriving Spring 2027.</span>
+              <span className="italic text-ink/45">Reserve today, arriving Spring 2027.</span>
             </h2>
             <span className="font-body text-[13px] text-ink/55 shrink-0">{PRE_SALE_PRODUCTS.length} pieces</span>
           </div>
@@ -161,9 +161,9 @@ export default function ShopPage() {
       <section id="available-now" className="scroll-mt-20 w-full px-6 md:px-12 py-16 md:py-20">
         <div className="max-w-[1440px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-8 md:mb-10">
-            <h2 className="font-body text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-tight leading-[1.1] text-ink max-w-3xl">
+            <h2 className="font-display text-[clamp(2rem,3.8vw,3.25rem)] tracking-tight leading-[1.05] text-ink max-w-4xl text-balance">
               Available now.{" "}
-              <span className="text-ink/45">Ready to bring home today.</span>
+              <span className="italic text-ink/45">Ready to bring home today.</span>
             </h2>
             <span className="font-body text-[13px] text-ink/55 shrink-0">{AVAILABLE_PRODUCTS.length} pieces</span>
           </div>
