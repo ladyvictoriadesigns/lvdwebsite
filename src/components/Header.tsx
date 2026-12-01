@@ -122,8 +122,7 @@ export default function Header() {
     pathname?.startsWith("/services") ||
     pathname?.startsWith("/planning") ||
     pathname?.startsWith("/packages") ||
-    // The shop landing page has a photo hero, so only its inner pages are light.
-    pathname?.startsWith("/shop/") ||
+    pathname?.startsWith("/shop") ||
     pathname?.startsWith("/checkout") ||
     pathname?.startsWith("/thank-you");
 
