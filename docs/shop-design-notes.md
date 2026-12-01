@@ -18,6 +18,31 @@ Muse's branch itself hasn't been touched. Merge this into `store-preview` once I
    - two across on phones, up to four on wide screens
 7. **Two-tone headings:** "**Pre-sale.** Reserve today, arriving Spring 2027." and "**Available now.** Ready to bring home today." Each has a piece count.
 
+## Added Nov 30
+
+8. **Font rule:** big text in the serif (Bodoni), small shopping text in the sans (Inter). The section headings went back to the serif, with the gray half in italic.
+9. **Hover photos fixed:**
+   - The white bowl has its own photo (`fisher-bowl-white-solo.jpg`).
+   - The large lamp set and the mirror riser hover to tall photos.
+   - Hovers fill the frame.
+   - The medium holder set shows its whole tall product shot on white (`hoverFit: "contain"`).
+10. **Background test** (Mac Vision "lift subject", local, not committed):
+    - It worked well on the black bowl and OK on the lamp shades and taper holders.
+    - It failed on the mirror riser, because the reflections confuse it.
+    - TJ chose not to roll cutouts out across the shop for now.
+
+## Next idea TJ raised
+
+- **The hero feels "too old."** Likely causes:
+  - the heavy dark overlay
+  - the tiny letter-spaced "THE SHOP" label
+  - the long paragraph
+  - the square boxed buttons with spaced-out capitals
+- Options:
+  - a product-led hero that features one piece with price and a Reserve button
+  - a split hero, with the photo on one side and text on cream on the other
+  - a shorter hero with a one-line headline and pill buttons that match the cards
+
 ## Decisions
 
 - The shop **does not have to match the rest of the site** strictly. Modern store patterns are fine, as long as it keeps LVD's colors and logo.
