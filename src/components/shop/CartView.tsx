@@ -153,7 +153,7 @@ export default function CartView() {
 
         <div className="flex flex-col gap-3">
           <span className="font-body text-[9px] uppercase tracking-[0.2em] text-gold font-semibold">
-            Pay by Card — Secure Checkout by Stripe
+            Pay by Card · Secure Checkout by Stripe
           </span>
 
           {lines.map((line) => (
