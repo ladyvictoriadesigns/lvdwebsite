@@ -17,6 +17,8 @@ export interface Product {
   imagePosition?: string;
   /** Plain product photo shown when you point at a grid card. Default: the first gallery photo. */
   hoverImage?: string;
+  /** "contain" shows the whole hover photo on white (for tall product shots on white). Default: fill the frame. */
+  hoverFit?: "contain";
   paymentLink: string;
   gallery?: string[];
 }
@@ -34,6 +36,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     description:
       "A sculptural porcelain bowl with fine vertical fluting, raised on a pedestal foot. Made for abundant, garden-style arrangements, it anchors a tablescape with the quiet confidence of a piece that belongs in the room. Shown here styled with fresh florals at a recent celebration.",
     image: "/shop/fisher-bowl-white-event.jpg",
+    hoverImage: "/shop/fisher-bowl-white-solo.jpg",
     imageAlt: "White fluted porcelain pedestal bowl holding a lush floral arrangement on a candlelit table",
     gallery: ["/shop/fisher-bowls-pair.jpg"],
   },
@@ -81,7 +84,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
       "The grander scale of a studio favorite: three faceted crystal shades in statement heights that crown tall tapers and turn candlelight into architecture. Made for head tables, mantels, and rooms that ask for presence.",
     image: "/shop/lamp-shades-white-room.jpg",
     imageAlt: "Faceted crystal lamp shades glowing over taper candles",
-    hoverImage: "/shop/lamp-shades-large-sizes.jpg",
+    hoverImage: "/shop/lamp-shades-dahlia.jpg",
     gallery: ["/shop/lamp-shades-dahlia.jpg", "/shop/lamp-shades-large-sizes.jpg"],
   },
   {
@@ -96,7 +99,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
       "A round mirrored riser with a gilded edge that lifts a centerpiece and doubles its candlelight. The reflection does the quiet work. Florals read fuller, flames read warmer, and the whole table glows. Offered in the gold finish only.",
     image: "/shop/mirror-riser-gold.jpg",
     imageAlt: "Round gold mirror centerpiece riser",
-    hoverImage: "/shop/mirror-riser-gold-full.jpg",
+    hoverImage: "/shop/mirror-riser-event.jpg",
     gallery: ["/shop/mirror-riser-event.jpg", "/shop/mirror-riser-gold-close.jpg", "/shop/mirror-riser-vendor.jpg", "/shop/mirror-riser-gold-full.jpg"],
   },
   {
@@ -125,6 +128,8 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     description:
       "A graduated set of clear glass candle holders in three medium heights. The varied levels let candlelight move across a table in steps. It's the simplest way to make a setting feel considered.",
     image: "/shop/medium-holders-event.jpg",
+    hoverImage: "/shop/medium-holders-trio.jpg",
+    hoverFit: "contain",
     imageAlt: "Glass candle holders in graduated heights",
     gallery: ["/shop/medium-holders-trio.jpg", "/shop/medium-holders-lit.jpg"],
   },

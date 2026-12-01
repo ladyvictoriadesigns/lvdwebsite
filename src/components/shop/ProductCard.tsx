@@ -27,7 +27,7 @@ export default function ProductCard({ product }: { product: Product }) {
             aria-hidden
             fill
             sizes={SIZES}
-            className="object-contain bg-ecru opacity-0 transition-opacity duration-500 group-hover:opacity-100 [@media(hover:none)]:hidden"
+            className={`${product.hoverFit === "contain" ? "object-contain bg-white py-6" : "object-cover bg-ecru"} opacity-0 transition-opacity duration-500 group-hover:opacity-100 [@media(hover:none)]:hidden`}
           />
         )}
 
