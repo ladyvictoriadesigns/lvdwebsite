@@ -44,81 +44,85 @@ export default function ShopPage() {
   const featured = getProductBySlug("fisher-pedestal-bowl-white");
   return (
     <main className="w-full bg-ivory text-ink flex flex-col relative">
-      {/* HERO: store-style split. Pitch on the left, photo with a featured piece on the right. */}
-      <section className="w-full px-6 md:px-12 pt-24 md:pt-28 pb-12 md:pb-16">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 lg:min-h-[calc(88svh-7rem)]">
-          <div className="lg:col-span-5 flex flex-col justify-center gap-6 order-last lg:order-first">
-            <span className="self-start inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/60 px-3.5 py-1.5 font-body text-[12px] font-medium text-ink/80">
+      {/* HERO: full-screen photo, modern store style. Pitch bottom left, shoppable card bottom right. */}
+      <section className="relative w-full h-[100svh] min-h-[600px] bg-ink overflow-hidden flex flex-col justify-end px-6 sm:px-10 md:px-12 pb-8 sm:pb-12">
+        <Image
+          src="/shop/fisher-bowl-white-event.jpg"
+          alt="A Lady Victoria Designs table with white Fisher pedestal bowls, crystal lamp shades, and candlelight"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: "center 55%" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/15 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/45 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-ink/45 to-transparent pointer-events-none" />
+
+        <div className="relative z-10 w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
+          <div className="flex flex-col items-start gap-5 max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-ivory/25 bg-ivory/10 backdrop-blur-md px-3.5 py-1.5 font-body text-[12px] font-medium text-ivory">
               <span className="w-1.5 h-1.5 rounded-full bg-gold" />
               Pre-sale now open, arriving Spring 2027
             </span>
-            <h1 className="font-display text-[clamp(2.75rem,5vw,4.75rem)] leading-[1.02] tracking-tight text-ink text-balance">
+            <h1 className="font-display text-[clamp(2.75rem,6vw,5.75rem)] leading-[1] tracking-tight text-ivory text-balance">
               Tablescape pieces, straight from the studio.
             </h1>
-            <p className="font-body text-[16px] md:text-[17px] leading-relaxed text-ink/65 max-w-md">
+            <p className="font-body text-[16px] md:text-[17px] leading-relaxed text-ivory/80 max-w-lg">
               The lamp shades, pedestal bowls, risers, and candlelight Irene styles real weddings with. Now for
               your own table.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 mt-1">
               <a
                 href="#pre-sale"
-                className="rounded-full bg-ink text-ivory px-7 py-3.5 font-body text-[14px] font-medium hover:bg-ink/85 transition-colors"
+                className="rounded-full bg-ivory text-ink px-7 py-3.5 font-body text-[14px] font-medium hover:bg-white transition-colors"
               >
                 Shop all pieces
               </a>
               <a
                 href="#available-now"
-                className="rounded-full border border-ink/20 text-ink px-7 py-3.5 font-body text-[14px] font-medium hover:border-ink/50 transition-colors"
+                className="rounded-full border border-ivory/40 bg-ivory/10 backdrop-blur-md text-ivory px-7 py-3.5 font-body text-[14px] font-medium hover:bg-ivory/20 transition-colors"
               >
                 In stock now
               </a>
             </div>
-            <ul className="grid grid-cols-3 gap-4 border-t border-ink/10 pt-6 mt-2 max-w-md font-body text-[12px] md:text-[13px] leading-snug text-ink/60">
-              <li>50% deposit reserves a piece</li>
-              <li>Balance due when it arrives</li>
-              <li>Secure checkout by Stripe</li>
-            </ul>
           </div>
 
-          <div className="lg:col-span-7 relative min-h-[420px] sm:min-h-[520px] rounded-3xl overflow-hidden bg-ecru">
-            <Image
-              src="/shop/fisher-bowl-white-event.jpg"
-              alt="A Lady Victoria Designs table with white Fisher pedestal bowls, crystal lamp shades, and candlelight"
-              fill
-              priority
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              className="object-cover"
-              style={{ objectPosition: "center 55%" }}
-            />
-            {featured && (
-              <Link
-                href={`/shop/${featured.slug}`}
-                className="group absolute left-4 bottom-4 right-4 sm:right-auto sm:w-[340px] flex items-center gap-3 rounded-2xl bg-ivory/95 backdrop-blur-md p-3 shadow-[0_12px_32px_-12px_rgba(20,18,15,0.45)]"
-              >
-                <span className="relative w-14 h-14 shrink-0 overflow-hidden rounded-xl bg-ecru">
-                  <Image src="/shop/fisher-bowl-white-solo.jpg" alt="" fill sizes="56px" className="object-cover" />
+          {featured && (
+            <Link
+              href={`/shop/${featured.slug}`}
+              className="group hidden sm:flex self-start lg:self-end w-[340px] items-center gap-3 rounded-2xl bg-ivory/95 backdrop-blur-md p-3 shadow-[0_12px_32px_-12px_rgba(20,18,15,0.6)]"
+            >
+              <span className="relative w-14 h-14 shrink-0 overflow-hidden rounded-xl bg-ecru">
+                <Image src="/shop/fisher-bowl-white-solo.jpg" alt="" fill sizes="56px" className="object-cover" />
+              </span>
+              <span className="flex flex-col min-w-0">
+                <span className="font-body text-[11px] text-ink/50">In this photo</span>
+                <span className="font-body text-[14px] font-medium text-ink truncate">{featured.name}</span>
+                <span className="font-body text-[13px] text-ink/65">
+                  {formatPrice(featured.price)}
+                  {featured.deposit !== undefined && <> · Reserve for {formatPrice(featured.deposit)}</>}
                 </span>
-                <span className="flex flex-col min-w-0">
-                  <span className="font-body text-[11px] text-ink/50">In this photo</span>
-                  <span className="font-body text-[14px] font-medium text-ink truncate">{featured.name}</span>
-                  <span className="font-body text-[13px] text-ink/65">
-                    {formatPrice(featured.price)}
-                    {featured.deposit !== undefined && (
-                      <span className="hidden sm:inline"> · Reserve for {formatPrice(featured.deposit)}</span>
-                    )}
-                  </span>
-                </span>
-                <span className="ml-auto w-9 h-9 shrink-0 rounded-full bg-ink text-ivory flex items-center justify-center text-sm transition-transform group-hover:translate-x-0.5">
-                  →
-                </span>
-              </Link>
-            )}
-          </div>
+              </span>
+              <span className="ml-auto w-9 h-9 shrink-0 rounded-full bg-ink text-ivory flex items-center justify-center text-sm transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
+            </Link>
+          )}
         </div>
       </section>
 
+      {/* TRUST BAR: the three things people ask before buying */}
+      <section className="w-full border-b border-ink/10 px-6 md:px-12">
+        <ul className="max-w-[1440px] mx-auto grid grid-cols-3 gap-4 py-4 md:py-5 font-body text-[12px] md:text-[13px] text-ink/65 text-center">
+          <li>50% deposit reserves a piece</li>
+          <li>Balance due when it arrives</li>
+          <li>Secure checkout by Stripe</li>
+        </ul>
+      </section>
+
       {/* PHOTO STRIP: three tall photos side by side (swipe on phones) */}
-      <section className="w-full px-6 md:px-12 pt-4 md:pt-8">
+      <section className="w-full px-6 md:px-12 pt-12 md:pt-16">
         <div className="max-w-[1440px] mx-auto flex sm:grid sm:grid-cols-3 gap-4 md:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-6 px-6 sm:mx-0 sm:px-0 [scrollbar-width:none]">
           {PHOTO_TILES.map((tile) => (
             <Link
