@@ -7,6 +7,7 @@ import { isMarketingSolicitation, type LeadNotification } from "@/lib/lead-quali
 import { logCapiEvent } from "@/lib/admin-data";
 import { SERVER_LEAD_SOURCES, sendCapiEvent, websiteLeadEvent } from "@/lib/meta-ads";
 import { completeDraft, isDraftForm, isDraftId } from "@/lib/partial-leads";
+import { studioMailLogin } from "@/lib/studio-mail";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 90;
@@ -118,8 +119,9 @@ export async function POST(request: Request) {
       return Response.json({ error: phoneOptional ? "Name and email are required." : "Name, email, and phone are required." }, { status: 400 });
     }
 
-    const gmailUser = process.env.GMAIL_USER?.trim();
-    const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+    const mailLogin = studioMailLogin();
+    const gmailUser = mailLogin?.user;
+    const gmailAppPassword = mailLogin?.pass;
     const notificationEmails = [...new Set((process.env.NOTIFICATION_EMAIL || "")
       .split(",").map((address) => address.trim()).filter(Boolean))];
     const notificationStatus = gmailUser && gmailAppPassword && notificationEmails.length

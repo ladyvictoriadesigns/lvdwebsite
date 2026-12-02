@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { studioMailLogin } from "@/lib/studio-mail";
 
 /**
  * The invitation email the studio sends a client.
@@ -12,27 +13,21 @@ import nodemailer from "nodemailer";
 /**
  * Sent from the studio's shared Gmail with this as the reply address.
  *
- * Known compromise: that mailbox is a personal Google account, so a client who
- * taps the sender sees a personal address rather than the studio's. Fixing it
- * properly means a transactional sender (Resend, Postmark) with the domain
- * verified by DNS, which needs no password from anyone's mailbox. Until then
- * the display name carries it and replies land in the right place.
+ * The mailbox is the studio's Google Workspace account when its login is set
+ * (see studio-mail.ts), with the older personal Gmail only as a fallback.
  */
 const REPLY_TO = "hello@ladyvictoriadesigns.com";
 
 export function inviteMailConfigured() {
-  return Boolean(process.env.GMAIL_USER?.trim() && process.env.GMAIL_APP_PASSWORD?.trim());
+  return studioMailLogin() !== null;
 }
 
-function transport() {
+function transport(login: { user: string; pass: string }) {
   return nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 465,
     secure: true,
-    auth: {
-      user: process.env.GMAIL_USER?.trim(),
-      pass: process.env.GMAIL_APP_PASSWORD?.trim(),
-    },
+    auth: login,
   });
 }
 
@@ -123,11 +118,11 @@ export async function sendInviteEmail(input: {
   celebration: string;
   recipientName?: string;
 }) {
-  const gmailUser = process.env.GMAIL_USER?.trim();
-  if (!inviteMailConfigured()) throw new Error("Invitation email is not configured.");
+  const login = studioMailLogin();
+  if (!login) throw new Error("Invitation email is not configured.");
 
-  await transport().sendMail({
-    from: `Lady Victoria Designs <${gmailUser}>`,
+  await transport(login).sendMail({
+    from: `Lady Victoria Designs <${login.user}>`,
     to: input.to,
     // Sent from the site's mailbox, but a reply should reach the studio.
     replyTo: REPLY_TO,

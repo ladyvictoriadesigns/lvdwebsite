@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { after } from "next/server";
+import { studioMailLogin } from "@/lib/studio-mail";
 
 export const runtime = "nodejs";
 
@@ -49,8 +50,9 @@ export async function POST(request: Request) {
   if (!saved.ok) return Response.json({ error: "That didn’t save. Please try again." }, { status: 502 });
 
   // Tell the studio right away: this is the warmest kind of checklist signup.
-  const user = process.env.GMAIL_USER?.trim();
-  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+  const login = studioMailLogin();
+  const user = login?.user;
+  const pass = login?.pass;
   const to = [...new Set((process.env.NOTIFICATION_EMAIL || "").split(",").map((a) => a.trim()).filter(Boolean))];
   if (user && pass && to.length) {
     after(async () => {
