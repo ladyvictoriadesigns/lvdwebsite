@@ -176,6 +176,20 @@ export const AVAILABLE_PRODUCTS: Product[] = [
     imageAlt: "Hexagonal clear acrylic block",
   },
   {
+    slug: "cut-glass-pedestal-vase",
+    paymentLink: "https://buy.stripe.com/6oUbJ13k6b4X5kv6sg4sE0e",
+    name: "Cut Glass Pedestal Vase",
+    price: 29.99,
+    availability: "available",
+    size: "4.3 in wide × 7.3 in tall",
+    details: ["Cut glass on a pedestal foot", "Two patterns: Bead Dot and Diamond Lattice", "Choose your pattern at checkout", "Priced each"],
+    description:
+      "A stemmed vase in heavy cut glass, raised on a fluted pedestal foot. The cut patterns catch candlelight beautifully, whether the vase holds a full arrangement or stands with a few stems. Choose Bead Dot, soft and rounded, or Diamond Lattice, faceted and crisp, at checkout.",
+    image: "/shop/cut-glass-vase-bead-dot.jpg",
+    imageAlt: "Bead Dot cut glass pedestal vase holding white roses",
+    gallery: ["/shop/cut-glass-vase-diamond-lattice.jpg", "/shop/cut-glass-vase-bead-dot-plain.jpg"],
+  },
+  {
     slug: "round-glass-bud-vase",
     paymentLink: "https://buy.stripe.com/7sYcN56widd5aEP6sg4sE0a",
     name: "Round Glass Bud Vase",
