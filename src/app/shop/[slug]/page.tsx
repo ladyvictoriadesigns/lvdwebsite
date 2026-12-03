@@ -62,7 +62,22 @@ export default async function ProductPage({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 mt-8">
             {/* IMAGES: studio picture first, then the product picture scrolls across to the right */}
-            <ProductGallery images={images} alt={product.imageAlt} isPreSale={isPreSale} />
+            <div className="flex flex-col gap-4">
+              <ProductGallery images={images} alt={product.imageAlt} isPreSale={isPreSale} />
+              {product.video && (
+                <video
+                  className="w-full h-auto block"
+                  src={product.video}
+                  poster={product.image}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label={`${product.name} in use at an event`}
+                />
+              )}
+            </div>
 
             {/* DETAILS */}
             <div className="flex flex-col">

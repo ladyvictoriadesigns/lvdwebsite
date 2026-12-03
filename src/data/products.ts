@@ -13,6 +13,8 @@ export interface Product {
   description: string;
   image: string;
   imageAlt: string;
+  /** Short muted clip of the piece in use at an event, shown under the photos on the product page. */
+  video?: string;
   /** Where the grid crop sits on the cover photo (CSS object-position). Default: center. */
   imagePosition?: string;
   /** Plain product photo shown when you point at a grid card. Default: the first gallery photo. */
@@ -36,6 +38,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     description:
       "A sculptural porcelain bowl with fine vertical fluting, raised on a pedestal foot. Made for abundant, garden-style arrangements, it anchors a tablescape with the quiet confidence of a piece that belongs in the room. Shown here styled with fresh florals at a recent celebration.",
     image: "/shop/fisher-bowl-white-event.jpg",
+    video: "/shop/videos/fisher-bowl-web.mp4",
     hoverImage: "/shop/fisher-bowl-white-solo.jpg",
     imageAlt: "White fluted porcelain pedestal bowl holding a lush floral arrangement on a candlelit table",
     gallery: ["/shop/fisher-bowls-pair.jpg"],
@@ -67,6 +70,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     description:
       "A graduated trio of faceted crystal shades that crown taper candles with a soft, prismatic glow. In three heights, the set layers light across a table the way a stylist layers texture: quietly, and to beautiful effect.",
     image: "/shop/lamp-shades-red-table.jpg",
+    video: "/shop/videos/lampshade-small-web.mp4",
     imageAlt: "Faceted crystal lamp shades glowing over taper candles",
     hoverImage: "/shop/lamp-shades-small-trio.jpg",
     gallery: ["/shop/lamp-shades-event.jpg", "/shop/lamp-shades-small-trio.jpg"],
@@ -83,6 +87,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     description:
       "The grander scale of a studio favorite: three faceted crystal shades in statement heights that crown tall tapers and turn candlelight into architecture. Made for head tables, mantels, and rooms that ask for presence.",
     image: "/shop/lamp-shades-white-room.jpg",
+    video: "/shop/videos/lampshade-large-web.mp4",
     imageAlt: "Faceted crystal lamp shades glowing over taper candles",
     hoverImage: "/shop/lamp-shades-dahlia.jpg",
     gallery: ["/shop/lamp-shades-dahlia.jpg", "/shop/lamp-shades-large-sizes.jpg"],
@@ -98,6 +103,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     description:
       "A round mirrored riser with a gilded edge that lifts a centerpiece and doubles its candlelight. The reflection does the quiet work. Florals read fuller, flames read warmer, and the whole table glows. Offered in the gold finish only.",
     image: "/shop/mirror-riser-gold.jpg",
+    video: "/shop/videos/mirror-riser-web.mp4",
     imageAlt: "Round gold mirror centerpiece riser",
     hoverImage: "/shop/mirror-riser-event.jpg",
     gallery: ["/shop/mirror-riser-event.jpg", "/shop/mirror-riser-gold-close.jpg", "/shop/mirror-riser-vendor.jpg", "/shop/mirror-riser-gold-full.jpg"],
@@ -113,6 +119,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     description:
       "Tall glass hurricanes that shelter taper flames and draw the eye upward. Grouped in threes, they give a table rhythm and height while keeping every candle burning clean and steady.",
     image: "/shop/hurricane-tapers-event.jpg",
+    video: "/shop/videos/hurricane-tapers-web.mp4",
     imageAlt: "Tall glass hurricane taper holders along a Lady Victoria Designs banquet table",
     gallery: ["/shop/hurricane-taper-holders.jpg"],
   },
@@ -128,6 +135,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     description:
       "A graduated set of clear glass candle holders in three medium heights. The varied levels let candlelight move across a table in steps. It's the simplest way to make a setting feel considered.",
     image: "/shop/medium-holders-event.jpg",
+    video: "/shop/videos/glass-candle-holder-web.mp4",
     hoverImage: "/shop/medium-holders-trio.jpg",
     hoverFit: "contain",
     imageAlt: "Glass candle holders in graduated heights",
@@ -160,6 +168,7 @@ export const AVAILABLE_PRODUCTS: Product[] = [
     description:
       "A classic vase raised on three feet, with the balanced proportions that have carried beautiful arrangements for generations. Equally at home with branches, orchids, or a loose gathering of garden roses.",
     image: "/shop/classic-tripod-vase-clean.jpg",
+    video: "/shop/videos/tripod-vase-web.mp4",
     imagePosition: "center 70%",
     imageAlt: "Classic tripod vase",
   },
@@ -186,6 +195,7 @@ export const AVAILABLE_PRODUCTS: Product[] = [
     description:
       "A stemmed vase in heavy cut glass, raised on a fluted pedestal foot. The cut patterns catch candlelight beautifully, whether the vase holds a full arrangement or stands with a few stems. Choose Bead Dot, soft and rounded, or Diamond Lattice, faceted and crisp, at checkout.",
     image: "/shop/cut-glass-vase-bead-dot.jpg",
+    video: "/shop/videos/cut-glass-vase-web.mp4",
     imageAlt: "Bead Dot cut glass pedestal vase holding white roses",
     gallery: ["/shop/cut-glass-vase-diamond-lattice.jpg", "/shop/cut-glass-vase-bead-dot-plain.jpg"],
   },
@@ -199,6 +209,7 @@ export const AVAILABLE_PRODUCTS: Product[] = [
     description:
       "A round glass bud vase with a delicate ring silhouette, made for a single stem. Scattered down a table, a few blooms, beautifully spaced, can say more than an arrangement.",
     image: "/shop/bud-vases.jpg",
+    video: "/shop/videos/bud-vase-web.mp4",
     imageAlt: "Round glass bud vase",
   },
 ];
