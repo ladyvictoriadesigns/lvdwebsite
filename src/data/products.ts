@@ -112,9 +112,9 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     details: ["Set of three", "Tall glass hurricanes", "Shields and lengthens the flame"],
     description:
       "Tall glass hurricanes that shelter taper flames and draw the eye upward. Grouped in threes, they give a table rhythm and height while keeping every candle burning clean and steady.",
-    image: "/shop/hurricane-taper-holders.jpg",
-    imageAlt: "Tall glass hurricane taper candle holders",
-    gallery: ["/shop/hurricane-tapers-event.jpg"],
+    image: "/shop/hurricane-tapers-event.jpg",
+    imageAlt: "Tall glass hurricane taper holders along a Lady Victoria Designs banquet table",
+    gallery: ["/shop/hurricane-taper-holders.jpg"],
   },
   {
     slug: "glass-candle-holder-set-medium",
