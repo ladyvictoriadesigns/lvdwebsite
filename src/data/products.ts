@@ -31,7 +31,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     price: 59.99,
     availability: "pre-sale",
     deposit: 30.0,
-    size: "25 × 25 cm (about 10 × 10 in)",
+    size: "8 in (about 20 cm)",
     details: ["Porcelain", "Fluted pedestal silhouette", "Finished in white"],
     description:
       "A sculptural porcelain bowl with fine vertical fluting, raised on a pedestal foot. Made for abundant, garden-style arrangements, it anchors a tablescape with the quiet confidence of a piece that belongs in the room. Shown here styled with fresh florals at a recent celebration.",
@@ -47,7 +47,7 @@ export const PRE_SALE_PRODUCTS: Product[] = [
     price: 59.99,
     availability: "pre-sale",
     deposit: 30.0,
-    size: "25 × 25 cm (about 10 × 10 in)",
+    size: "8 in (about 20 cm)",
     details: ["Porcelain", "Fluted pedestal silhouette", "Finished in black"],
     description:
       "A sculptural porcelain bowl with fine vertical fluting, raised on a pedestal foot. In black, the silhouette turns graphic and modern: a striking vessel for florals, fruit, or candlelight, and a dramatic counterpoint on a pale table.",
