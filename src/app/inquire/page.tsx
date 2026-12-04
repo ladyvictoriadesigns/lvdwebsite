@@ -49,6 +49,14 @@ function EmailSuggestion({ email, show, onAccept, onKeep }: { email: string; sho
   );
 }
 
+/** "2027-07-06" -> "July 6, 2027" for the review screen. */
+function readableDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return value;
+  const [, year, month, day] = match.map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
 export default function InquirePage() {
   const [step, setStep] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -769,9 +777,10 @@ export default function InquirePage() {
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 font-body text-sm text-ink/75 mb-10">
                 {[
                   { label: "Celebration", value: formData.celebrationType, step: 2 },
-                  { label: "Date", value: formData.dateUndecided ? "Not sure yet" : formData.date, step: 3 },
+                  { label: "Date", value: formData.dateUndecided ? "Not sure yet" : readableDate(formData.date), step: 3 },
                   { label: "Venue", value: formData.venueUndecided ? "Still looking" : formData.venue, step: 3 },
                   { label: "Guests", value: formData.guestCount, step: 3 },
+                  { label: "Services", value: formData.services.join(", "), step: 4 },
                   { label: "Florals & decor", value: formData.investment, step: 5 },
                 ].map((row) => (
                   <div key={row.label}>
