@@ -14,6 +14,9 @@ export const maxDuration = 90;
 
 const LEAD_SOURCES = new Set(["inquire", "consultation", "reserve", "style_quiz", "venue_checklist"]);
 // The checklist download form asks for no phone number, to keep signups quick.
+// The inquiry forms keep phone required, but since Dec 2026 they collect the
+// whole contact block (name, email, phone) on step 1 instead of step 5, so a
+// submitted inquiry always has all three.
 const PHONE_OPTIONAL_SOURCES = new Set(["venue_checklist"]);
 const BLOCKED_EMAILS = new Set(["emmahines23@gmail.com", "emmahines23@gamil.com"]);
 const BLOCKED_PHONES = new Set(["302233290", "3022333290"]);

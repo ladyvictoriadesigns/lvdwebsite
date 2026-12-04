@@ -190,6 +190,61 @@ export async function getPartialLeads(limit = 200): Promise<{ available: boolean
   return { available: true, partials: await response.json() as PartialLead[] };
 }
 
+export type ReminderCandidate = {
+  id: string;
+  form: string;
+  page: string | null;
+  name: string | null;
+  email: string;
+  celebration_type: string | null;
+  event_date: string | null;
+  updated_at: string;
+};
+
+/**
+ * Partials due their one finish-your-inquiry reminder: still unfinished, has
+ * an email, quiet for at least `hours` hours, and never reminded. Needs the
+ * reminder_sent_at column (supabase/partial-leads-reminder.sql); until that is
+ * applied this returns available=false and the cron simply sends nothing.
+ */
+export async function getReminderCandidates(hours = 24, limit = 50): Promise<{ available: boolean; candidates: ReminderCandidate[] }> {
+  const db = config();
+  if (!db) return { available: false, candidates: [] };
+  const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+  const query = [
+    "select=id,form,page,name,email,celebration_type,event_date,updated_at",
+    "status=eq.partial",
+    "email=not.is.null",
+    "reminder_sent_at=is.null",
+    `updated_at=lt.${encodeURIComponent(cutoff)}`,
+    "form=in.(inquire,reserve,consultation)",
+    "order=updated_at.asc",
+    `limit=${limit}`,
+  ].join("&");
+  const response = await fetch(`${db.url}/rest/v1/partial_leads?${query}`, { headers: db.headers, cache: "no-store" });
+  if (!response.ok) return { available: false, candidates: [] };
+  const rows = await response.json().catch(() => []);
+  return { available: true, candidates: Array.isArray(rows) ? rows as ReminderCandidate[] : [] };
+}
+
+/**
+ * Stamp the reminder as sent. The reminder_sent_at=is.null guard makes the
+ * stamp itself the claim: if two runs race, only one sees a row come back.
+ */
+export async function markReminderSent(id: string) {
+  const db = config();
+  if (!db) return false;
+  const response = await fetch(`${db.url}/rest/v1/partial_leads?id=eq.${encodeURIComponent(id)}&status=eq.partial&reminder_sent_at=is.null`, {
+    method: "PATCH",
+    headers: { ...db.headers, Prefer: "return=representation" },
+    body: JSON.stringify({ reminder_sent_at: new Date().toISOString() }),
+    cache: "no-store",
+  });
+  if (!response.ok) return false;
+  const rows = await response.json().catch(() => []);
+  return Array.isArray(rows) && rows.length > 0;
+}
+
 /** Remove partials older than 30 days that never got a phone or an email. Contactable partials stay. */
 export async function purgeStalePartials(now = new Date()) {
   const db = config();

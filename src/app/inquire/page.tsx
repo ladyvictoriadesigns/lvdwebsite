@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
 import gsap from "gsap";
 import Magnetic from "@/components/Magnetic";
 import Image from "next/image";
@@ -9,12 +8,16 @@ import { media } from "@/lib/media-slots";
 import { INQUIRY_INVESTMENTS } from "@/data/inquiry-investments";
 import { submitLead } from "@/lib/lead-submit";
 import { useLeadDraft } from "@/lib/use-lead-draft";
+import EmailField from "@/components/EmailField";
+import { isValidEmailFormat } from "@/lib/email-validation";
 import { useRouter } from "next/navigation";
 
 type FormData = {
   celebrationType: string;
   date: string;
+  dateUndecided: boolean;
   venue: string;
+  venueUndecided: boolean;
   guestCount: string;
   services: string[];
   vision: string;
@@ -33,7 +36,9 @@ export default function InquirePage() {
   const [formData, setFormData] = useState<FormData>({
     celebrationType: "",
     date: "",
+    dateUndecided: false,
     venue: "",
+    venueUndecided: false,
     guestCount: "",
     services: [],
     vision: "",
@@ -134,6 +139,7 @@ export default function InquirePage() {
         phone: formData.phone,
         celebrationType: formData.celebrationType,
         date: formData.date,
+        dateUndecided: formData.dateUndecided,
         venue: formData.venue,
         guestCount: formData.guestCount,
         services: formData.services,
@@ -155,6 +161,9 @@ export default function InquirePage() {
   };
 
   const isIntimateGuestCount = formData.guestCount === "Under 50 Guests";
+  // Step 1 opens with the full contact block (all three required), so it
+  // gates Continue on all three being usable.
+  const contactComplete = formData.name.trim().length > 0 && isValidEmailFormat(formData.email) && formData.phone.trim().length > 0;
 
   return (
     <main className="w-full min-h-screen bg-ivory text-ink flex flex-col lg:flex-row relative overflow-x-clip">
@@ -191,7 +200,57 @@ export default function InquirePage() {
             <div className="step-content">
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">01</span>
-                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">What are we celebrating?</h1>
+                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Let&rsquo;s start with you</h1>
+                <p className="font-body text-sm text-ink/70">Your name and the best way to reach you, first. If you step away partway through, we will still be able to follow up.</p>
+              </div>
+
+              {/* Contact block first, before any event details (Irene's design
+                  direction, Dec 3, 2026, modeled on the Wedded Events inquiry
+                  form): name, email, and phone, all required. The partial
+                  autosave writes all three onto the partial record as they are
+                  typed, so any later drop-off is fully contactable. Step 5
+                  then only reviews and confirms these details. */}
+              <div className="flex flex-col gap-8 mb-14">
+                <div className="flex flex-col gap-2 relative group">
+                  <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
+                    Your Name(s) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Nicole & Alexander"
+                    value={formData.name}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                    className="w-full bg-transparent border-b border-ink/20 pb-3 font-display text-xl text-ink outline-none focus:border-gold transition-colors"
+                    autoComplete="name"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                  <EmailField
+                    label="Email Address"
+                    required
+                    value={formData.email}
+                    onChange={(email) => setFormData((prev) => ({ ...prev, email }))}
+                  />
+                  <div className="flex flex-col gap-2 relative group">
+                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
+                      Phone Number *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={formData.phone}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
+                      placeholder="(202) 555-0123"
+                      autoComplete="tel"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mb-10">
+                <h2 className="font-display text-3xl sm:text-4xl text-ink mb-3 leading-tight">What are we celebrating?</h2>
                 <p className="font-body text-sm text-ink/70">Choose the closest fit for your event.</p>
               </div>
 
@@ -231,7 +290,7 @@ export default function InquirePage() {
                 <Magnetic>
                   <button 
                     onClick={nextStep}
-                    disabled={!formData.celebrationType}
+                    disabled={!contactComplete || !formData.celebrationType}
                     className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 disabled:hover:bg-ink disabled:hover:text-ivory flex items-center gap-3 rounded-full"
                   >
                     Continue <span className="text-sm">→</span>
@@ -259,12 +318,21 @@ export default function InquirePage() {
                   </label>
                   <input 
                     type="date" 
-                    required
-                    min={new Date().toISOString().split("T")[0]}
+                    required={!formData.dateUndecided}
+                    disabled={formData.dateUndecided}
                     value={formData.date}
                     onChange={(e) => setFormData((prev) => ({ ...prev, date: e.target.value }))}
-                    className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors text-ink/80 focus:text-ink"
+                    className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors text-ink/80 focus:text-ink disabled:opacity-40 disabled:cursor-not-allowed"
                   />
+                  <label className="mt-2 flex w-fit cursor-pointer items-center gap-2.5 font-body text-xs text-ink/55 hover:text-ink transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={formData.dateUndecided}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, dateUndecided: e.target.checked, date: e.target.checked ? "" : prev.date }))}
+                      className="h-4 w-4 rounded-sm accent-[var(--color-gold)]"
+                    />
+                    We&rsquo;re still deciding on the exact date
+                  </label>
                 </div>
                 
                 {/* Venue / Location */}
@@ -274,12 +342,22 @@ export default function InquirePage() {
                   </label>
                   <input 
                     type="text" 
-                    required
+                    required={!formData.venueUndecided}
+                    disabled={formData.venueUndecided}
                     value={formData.venue}
                     onChange={(e) => setFormData((prev) => ({ ...prev, venue: e.target.value }))}
-                    className="w-full bg-transparent border-b border-ink/20 pb-3 font-display text-2xl text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
+                    className="w-full bg-transparent border-b border-ink/20 pb-3 font-display text-2xl text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20 disabled:opacity-40 disabled:cursor-not-allowed"
                     placeholder="e.g. Meridian House, Washington, D.C."
                   />
+                  <label className="mt-2 flex w-fit cursor-pointer items-center gap-2.5 font-body text-xs text-ink/55 hover:text-ink transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={formData.venueUndecided}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, venueUndecided: e.target.checked, venue: e.target.checked ? "" : prev.venue }))}
+                      className="h-4 w-4 rounded-sm accent-[var(--color-gold)]"
+                    />
+                    We haven&rsquo;t chosen a venue yet
+                  </label>
                 </div>
 
                 {/* Guest Count Selector */}
@@ -324,7 +402,7 @@ export default function InquirePage() {
                 <Magnetic>
                   <button 
                     onClick={nextStep}
-                    disabled={!formData.venue.trim() || !formData.guestCount || !formData.date}
+                    disabled={(!formData.venue.trim() && !formData.venueUndecided) || !formData.guestCount || (!formData.date && !formData.dateUndecided)}
                     className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 flex items-center gap-3 rounded-full"
                   >
                     Continue <span className="text-sm">→</span>
@@ -511,6 +589,26 @@ export default function InquirePage() {
                         {formData.investment === item.tier && <span className="text-gold font-bold">✓</span>}
                       </button>
                     ))}
+                    <button
+                      type="button"
+                      onClick={() => setFormData((prev) => ({ ...prev, investment: "Not sure yet" }))}
+                      aria-pressed={formData.investment === "Not sure yet"}
+                      className={`p-4 rounded-sm border text-left transition-all flex items-center justify-between ${
+                        formData.investment === "Not sure yet"
+                          ? 'border-ink bg-ink text-ivory shadow-md'
+                          : 'border-dashed border-ink/25 text-ink hover:border-ink/60 bg-ivory'
+                      }`}
+                    >
+                      <div>
+                        <span className={`font-display text-lg ${formData.investment === "Not sure yet" ? 'text-gold' : 'text-ink font-semibold'}`}>
+                          Not sure yet
+                        </span>
+                        <p className={`font-body text-[11px] mt-0.5 ${formData.investment === "Not sure yet" ? 'text-ivory/70' : 'text-ink/55'}`}>
+                          Perfectly fine. We will talk through the right level together.
+                        </p>
+                      </div>
+                      {formData.investment === "Not sure yet" && <span className="text-gold font-bold">✓</span>}
+                    </button>
                   </div>
                 </div>
 
@@ -533,13 +631,13 @@ export default function InquirePage() {
             </div>
           )}
 
-          {/* STEP 5: Contact Details (Mandatory Phone + Pinterest) */}
+          {/* STEP 5: Review & confirm the contact details from step 1 */}
           {step === 5 && (
             <div className="step-content">
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">05</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Where should we send your proposal?</h1>
-                <p className="font-body text-sm text-ink/70">Irene will review your vision and follow up directly.</p>
+                <p className="font-body text-sm text-ink/70">One last look at your details. This is where Irene will reach you.</p>
               </div>
 
               <form onSubmit={submitForm} className="flex flex-col gap-8 mb-12">
@@ -558,19 +656,12 @@ export default function InquirePage() {
                       className="w-full bg-transparent border-b border-ink/20 pb-3 font-display text-xl text-ink outline-none focus:border-gold transition-colors"
                     />
                   </div>
-                  <div className="flex flex-col gap-2 relative group">
-                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                      Email Address *
-                    </label>
-                    <input 
-                      type="email" 
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
-                      placeholder="you@example.com"
-                    />
-                  </div>
+                  <EmailField
+                    label="Email Address"
+                    required
+                    value={formData.email}
+                    onChange={(email) => setFormData((prev) => ({ ...prev, email }))}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
