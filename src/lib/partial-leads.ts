@@ -4,13 +4,15 @@
 // Table: supabase/partial-leads-schema.sql. A partial never fires a Meta Lead or an email.
 
 const FIVE_STEPS = ["Celebration", "Venue, date & guests", "Services", "Vision & investment", "Contact details"];
-/** The Inquire page asks for contact details first since Dec 2026. Its drafts carry extra.stepOrder = "contact_first". */
-const CONTACT_FIRST_STEPS = ["Contact details", "Celebration", "Venue, date & guests", "Services", "Vision & investment"];
+/** The Inquire page asks for contact details first since Dec 2026. Its drafts carry extra.stepOrder = "contact_first".
+ * The services step was removed from the Inquire and Reserve forms (Dec 2026), so both now have four steps. */
+const CONTACT_FIRST_STEPS = ["Contact details", "Celebration", "Venue, date & guests", "Vision & investment"];
+const RESERVE_STEPS = ["Celebration", "Venue, date & guests", "Vision & investment", "Contact details"];
 
 /** Each form that autosaves: its portal label and step names (step N = names[N - 1]). */
 export const DRAFT_FORMS = {
-  reserve: { label: "Welcome / Reserve page", steps: FIVE_STEPS },
-  inquire: { label: "Inquire page", steps: FIVE_STEPS },
+  reserve: { label: "Welcome / Reserve page", steps: RESERVE_STEPS },
+  inquire: { label: "Inquire page", steps: CONTACT_FIRST_STEPS },
   consultation: { label: "Consultation page", steps: FIVE_STEPS },
   style_quiz: { label: "Style quiz", steps: ["Guests", "Venue", "Florals", "Ceremony", "Reception", "Styling", "Lighting", "Contact details (saw their result)"] },
   venue_checklist: { label: "Venue checklist signup", steps: ["Signup form"] },

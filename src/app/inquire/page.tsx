@@ -99,7 +99,7 @@ export default function InquirePage() {
   const startedContact = Boolean(formData.name.trim() || formData.email.trim() || formData.phone.trim());
   const leadDraft = useLeadDraft({
     form: "inquire",
-    step: Math.min(step, 5),
+    step: Math.min(step, 4),
     fields: formData,
     extra: startedContact ? { stepOrder: "contact_first", venueUndecided: formData.venueUndecided || undefined } : {},
   });
@@ -136,20 +136,11 @@ export default function InquirePage() {
   }, [step, reviewing]);
 
   const nextStep = () => {
-    if (step < 5) setStep(step + 1);
+    if (step < 4) setStep(step + 1);
   };
 
   const prevStep = () => {
     if (step > 1) setStep(step - 1);
-  };
-
-  const handleServiceToggle = (service: string) => {
-    setFormData(prev => ({
-      ...prev,
-      services: prev.services.includes(service)
-        ? prev.services.filter(s => s !== service)
-        : [...prev.services, service]
-    }));
   };
 
   const submitForm = async (e: React.FormEvent) => {
@@ -241,21 +232,21 @@ export default function InquirePage() {
       <div className={`w-full ${step === 6 ? 'lg:w-full max-w-[1200px] mx-auto pt-32' : 'lg:w-1/2 pt-12'} flex justify-center lg:items-center lg:pt-32 pb-16 px-6 lg:px-20 z-20 min-h-[60vh]`}>
         <div ref={containerRef} className={`w-full ${step === 6 ? 'max-w-[1000px]' : 'max-w-[600px]'} relative`}>
 
-          {/* Progress bar: thin gold line that fills as they move through the five steps. */}
-          {step <= 5 && (
+          {/* Progress bar: thin gold line that fills as they move through the four steps. */}
+          {step <= 4 && (
             <div className="mb-10">
               <p className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold mb-2" aria-live="polite">
-                {step === 5 && reviewing ? "Review and send" : `Step ${step} of 5`}
+                {step === 4 && reviewing ? "Review and send" : `Step ${step} of 4`}
               </p>
               <div
                 className="h-[3px] w-full bg-ink/10 rounded-full overflow-hidden"
                 role="progressbar"
                 aria-label="Inquiry progress"
                 aria-valuemin={1}
-                aria-valuemax={5}
+                aria-valuemax={4}
                 aria-valuenow={step}
               >
-                <div className="h-full bg-gold rounded-full transition-[width] duration-500 ease-out" style={{ width: `${(step / 5) * 100}%` }} />
+                <div className="h-full bg-gold rounded-full transition-[width] duration-500 ease-out" style={{ width: `${(step / 4) * 100}%` }} />
               </div>
             </div>
           )}
@@ -517,72 +508,11 @@ export default function InquirePage() {
             </div>
           )}
 
-          {/* STEP 4: Services */}
-          {step === 4 && (
-            <div className="step-content">
-              <div className="mb-10">
-                <span className="text-gold font-display text-lg mb-3 block">04</span>
-                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">How can we help?</h1>
-                <p className="font-body text-sm text-ink/70">Select all that apply.</p>
-              </div>
-
-              <div className="flex flex-col gap-3 mb-12">
-                {[
-                  "Full event design & production",
-                  "Floral design & installations",
-                  "Décor, rentals & styling",
-                  "I'm not sure yet"
-                ].map(service => (
-                  <label 
-                    key={service}
-                    className={`border p-5 cursor-pointer transition-all duration-300 flex justify-between items-center rounded-sm ${
-                      formData.services.includes(service)
-                        ? 'border-ink bg-ink/5 shadow-sm' 
-                        : 'border-ink/20 hover:border-ink/50'
-                    }`}
-                  >
-                    <span className="font-display text-xl text-ink">{service}</span>
-                    <input 
-                      type="checkbox" 
-                      className="hidden"
-                      checked={formData.services.includes(service)}
-                      onChange={() => handleServiceToggle(service)}
-                    />
-                    <div className={`w-5 h-5 rounded-sm border flex items-center justify-center transition-all ${
-                      formData.services.includes(service) ? 'border-ink bg-ink' : 'border-ink/30'
-                    }`}>
-                      {formData.services.includes(service) && (
-                        <svg className="w-3 h-3 text-ivory" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                        </svg>
-                      )}
-                    </div>
-                  </label>
-                ))}
-              </div>
-
-              <div className="flex justify-between items-center">
-                <button onClick={prevStep} className="font-body text-xs uppercase tracking-widest text-ink/50 hover:text-ink transition-colors flex items-center gap-2">
-                  <span>←</span> Back
-                </button>
-                <Magnetic>
-                  <button 
-                    onClick={nextStep}
-                    disabled={formData.services.length === 0}
-                    className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 flex items-center gap-3 rounded-full"
-                  >
-                    Continue <span className="text-sm">→</span>
-                  </button>
-                </Magnetic>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 5: Budget (required), then vision and photos (optional), then submit */}
-          {step === 5 && !reviewing && (
+          {/* STEP 4: Budget (required), then vision and photos (optional), then submit */}
+          {step === 4 && !reviewing && (
             <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (formData.investment) setReviewing(true); }}>
               <div className="mb-10">
-                <span className="text-gold font-display text-lg mb-3 block">05</span>
+                <span className="text-gold font-display text-lg mb-3 block">04</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Last step: your budget and vision</h1>
               </div>
 
@@ -749,7 +679,7 @@ export default function InquirePage() {
           )}
 
           {/* REVIEW: one last look at how we will reach them before anything sends (Irene, Dec 4 2026). */}
-          {step === 5 && reviewing && (
+          {step === 4 && reviewing && (
             <form className="step-content" onSubmit={submitForm}>
               <div className="mb-10">
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Before you send</h1>
@@ -780,8 +710,7 @@ export default function InquirePage() {
                   { label: "Date", value: formData.dateUndecided ? "Not sure yet" : readableDate(formData.date), step: 3 },
                   { label: "Venue", value: formData.venueUndecided ? "Still looking" : formData.venue, step: 3 },
                   { label: "Guests", value: formData.guestCount, step: 3 },
-                  { label: "Services", value: formData.services.join(", "), step: 4 },
-                  { label: "Florals & decor", value: formData.investment, step: 5 },
+                  { label: "Florals & decor", value: formData.investment, step: 4 },
                 ].map((row) => (
                   <div key={row.label}>
                     <dt className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/45 font-semibold">{row.label}</dt>

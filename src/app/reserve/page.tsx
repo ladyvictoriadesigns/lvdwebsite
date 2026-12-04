@@ -15,9 +15,8 @@ import { useLeadDraft } from "@/lib/use-lead-draft";
 const FORM_STEP_NAMES: Record<number, string> = {
   1: "celebration",
   2: "venue_date_guests",
-  3: "services",
-  4: "vision_investment",
-  5: "contact",
+  3: "vision_investment",
+  4: "contact",
 };
 
 const portfolioImages = [
@@ -219,7 +218,7 @@ export default function ReservePage() {
   }, [pathname]);
 
   // Partial inquiry autosave (see src/lib/use-lead-draft.ts).
-  const leadDraft = useLeadDraft({ form: "reserve", step: Math.min(step, 5), fields: formData });
+  const leadDraft = useLeadDraft({ form: "reserve", step: Math.min(step, 4), fields: formData });
 
   const scrollToForm = () => {
     const el = document.getElementById("reserve-form");
@@ -230,7 +229,7 @@ export default function ReservePage() {
   };
 
   const nextStep = () => {
-    if (step < 5) {
+    if (step < 4) {
       trackMetaFormEvent("FormStep", {
         step_number: step,
         step_name: FORM_STEP_NAMES[step] ?? `step_${step}`,
@@ -242,15 +241,6 @@ export default function ReservePage() {
 
   const prevStep = () => {
     if (step > 1) setStep((prev) => prev - 1);
-  };
-
-  const handleServiceToggle = (service: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      services: prev.services.includes(service)
-        ? prev.services.filter((s) => s !== service)
-        : [...prev.services, service],
-    }));
   };
 
   const submitForm = async (e: React.FormEvent) => {
@@ -696,7 +686,7 @@ export default function ReservePage() {
 
         <div ref={formContainerRef} className={`w-full max-w-[660px] relative mx-auto`}>
           
-          {/* Form Progress Bar (Steps 1 - 5) */}
+          {/* Form Progress Bar (Steps 1 - 4) */}
           {step < 6 && (
             <div className="mb-8 sm:mb-10">
               <div className="flex items-center justify-between gap-4 pb-3 text-ink/50 border-b border-ink/10">
@@ -704,13 +694,13 @@ export default function ReservePage() {
                   Date Availability &amp; Inquiry
                 </span>
                 <span className="font-body text-[10px] font-semibold tracking-[0.2em] text-ink/60">
-                  0{step} / 05
+                  0{step} / 04
                 </span>
               </div>
-              <div className="h-0.5 w-full bg-ink/10 mt-[-1px]" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={5}>
+              <div className="h-0.5 w-full bg-ink/10 mt-[-1px]" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={4}>
                 <div
                   className="h-full bg-gold transition-[width] duration-500 ease-out"
-                  style={{ width: `${(step / 5) * 100}%` }}
+                  style={{ width: `${(step / 4) * 100}%` }}
                 />
               </div>
             </div>
@@ -873,72 +863,11 @@ export default function ReservePage() {
             </div>
           )}
 
-          {/* STEP 3: Services */}
+          {/* STEP 3: Vision & Dynamic Investment */}
           {step === 3 && (
             <div className="step-content">
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">03</span>
-                <h2 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">How can we help?</h2>
-                <p className="font-body text-sm text-ink/70">Select all that apply.</p>
-              </div>
-
-              <div className="flex flex-col gap-3 mb-12">
-                {[
-                  "Full event design & production",
-                  "Floral design & installations",
-                  "Décor, rentals & styling",
-                  "I'm not sure yet"
-                ].map((service) => (
-                  <label 
-                    key={service}
-                    className={`border p-5 cursor-pointer transition-all duration-300 flex justify-between items-center rounded-sm ${
-                      formData.services.includes(service)
-                        ? 'border-ink bg-ink/5 shadow-sm' 
-                        : 'border-ink/20 hover:border-ink/50'
-                    }`}
-                  >
-                    <span className="font-display text-xl text-ink">{service}</span>
-                    <input 
-                      type="checkbox" 
-                      className="hidden"
-                      checked={formData.services.includes(service)}
-                      onChange={() => handleServiceToggle(service)}
-                    />
-                    <div className={`w-5 h-5 rounded-sm border flex items-center justify-center transition-all ${
-                      formData.services.includes(service) ? 'border-ink bg-ink' : 'border-ink/30'
-                    }`}>
-                      {formData.services.includes(service) && (
-                        <svg className="w-3 h-3 text-ivory" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                        </svg>
-                      )}
-                    </div>
-                  </label>
-                ))}
-              </div>
-
-              <div className="flex justify-between items-center">
-                <button onClick={prevStep} className="font-body text-xs uppercase tracking-widest text-ink/50 hover:text-ink transition-colors flex items-center gap-2 cursor-pointer">
-                  <span>←</span> Back
-                </button>
-                <Magnetic>
-                  <button 
-                    onClick={nextStep}
-                    disabled={formData.services.length === 0}
-                    className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 disabled:hover:bg-ink disabled:hover:text-ivory disabled:cursor-not-allowed flex items-center gap-3 rounded-full cursor-pointer"
-                  >
-                    Continue <span className="text-sm">→</span>
-                  </button>
-                </Magnetic>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 4: Vision & Dynamic Investment */}
-          {step === 4 && (
-            <div className="step-content">
-              <div className="mb-10">
-                <span className="text-gold font-display text-lg mb-3 block">04</span>
                 <h2 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">What do you want the room to remember?</h2>
                 <p className="font-body text-sm text-ink/70">A few words are enough. We will develop the details together.</p>
               </div>
@@ -1068,11 +997,11 @@ export default function ReservePage() {
             </div>
           )}
 
-          {/* STEP 5: Contact Details */}
-          {step === 5 && (
+          {/* STEP 4: Contact Details */}
+          {step === 4 && (
             <div className="step-content">
               <div className="mb-10">
-                <span className="text-gold font-display text-lg mb-3 block">05</span>
+                <span className="text-gold font-display text-lg mb-3 block">04</span>
                 <h2 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Where should we send your proposal?</h2>
                 <p className="font-body text-sm text-ink/70">Irene will review your vision and follow up directly.</p>
               </div>
