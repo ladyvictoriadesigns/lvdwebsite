@@ -210,16 +210,19 @@ export type ReminderCandidate = {
  * reminder_sent_at column (supabase/partial-leads-reminder.sql); until that is
  * applied this returns available=false and the cron simply sends nothing.
  */
-export async function getReminderCandidates(hours = 24, limit = 50): Promise<{ available: boolean; candidates: ReminderCandidate[] }> {
+export async function getReminderCandidates(hours = 24, limit = 50, maxAgeDays = 7): Promise<{ available: boolean; candidates: ReminderCandidate[] }> {
   const db = config();
   if (!db) return { available: false, candidates: [] };
   const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+  // Only recent partials: the first run must not email people who stopped weeks ago.
+  const oldest = new Date(Date.now() - maxAgeDays * 24 * 60 * 60 * 1000).toISOString();
   const query = [
     "select=id,form,page,name,email,celebration_type,event_date,updated_at",
     "status=eq.partial",
     "email=not.is.null",
     "reminder_sent_at=is.null",
     `updated_at=lt.${encodeURIComponent(cutoff)}`,
+    `updated_at=gt.${encodeURIComponent(oldest)}`,
     "form=in.(inquire,reserve,consultation)",
     "order=updated_at.asc",
     `limit=${limit}`,
@@ -246,6 +249,25 @@ export async function markReminderSent(id: string) {
   if (!response.ok) return false;
   const rows = await response.json().catch(() => []);
   return Array.isArray(rows) && rows.length > 0;
+}
+
+/**
+ * True when this email should NOT get a reminder: they already sent a real
+ * inquiry (often on a later visit, which makes a new partial row), or another
+ * of their partials already got the reminder. Errs on the side of not sending.
+ */
+export async function reminderAlreadyHandled(email: string) {
+  const db = config();
+  if (!db) return true;
+  const value = encodeURIComponent(email.trim().toLowerCase());
+  const [lead, reminded] = await Promise.all([
+    fetch(`${db.url}/rest/v1/leads?email=ilike.${value}&select=id&limit=1`, { headers: db.headers, cache: "no-store" }),
+    fetch(`${db.url}/rest/v1/partial_leads?email=eq.${value}&reminder_sent_at=not.is.null&select=id&limit=1`, { headers: db.headers, cache: "no-store" }),
+  ]);
+  if (!lead.ok || !reminded.ok) return true;
+  const [leadRows, remindedRows] = await Promise.all([lead.json().catch(() => null), reminded.json().catch(() => null)]);
+  if (!Array.isArray(leadRows) || !Array.isArray(remindedRows)) return true;
+  return leadRows.length > 0 || remindedRows.length > 0;
 }
 
 /** Remove partials older than 30 days that never got a phone or an email. Contactable partials stay. */

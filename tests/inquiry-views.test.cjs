@@ -167,7 +167,7 @@ test('unread inbox opens immediately, persists even when row leaves filter, and 
       };
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'fragment' };
       if (name === 'next/image') return () => null;
-      if (name.includes('consultation-display')) return { consultationLabel: () => 'No linked consultation' };
+      if (name.includes('consultation-display')) return { consultationLabel: () => 'No linked consultation', consultationOutcomeMissing: () => false };
     if (name.includes('ad-source')) return { adSourceLabel: () => null };
     if (name.includes('SalesControls')) return { __esModule: true, default: () => null };
     if (name.includes('attention')) return { ATTENTION_REASONS: {}, attentionReasons: () => [], needsAttention: () => [] };

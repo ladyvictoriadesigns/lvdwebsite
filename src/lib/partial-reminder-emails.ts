@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { getReminderCandidates, markReminderSent, type ReminderCandidate } from "./partial-leads";
+import { getReminderCandidates, markReminderSent, reminderAlreadyHandled, type ReminderCandidate } from "./partial-leads";
 import { studioMailLogin } from "./studio-mail";
 
 /**
@@ -29,6 +29,15 @@ function formUrl(partial: ReminderCandidate) {
   return url.toString();
 }
 
+// Same sender the lead form blocks (src/app/api/leads/route.ts).
+const BLOCKED_EMAILS = new Set(["emmahines23@gmail.com", "emmahines23@gamil.com"]);
+
+export function isTestOrBlocked(partial: Pick<ReminderCandidate, "email" | "name">) {
+  const email = partial.email.trim().toLowerCase();
+  if (BLOCKED_EMAILS.has(email)) return true;
+  return /\btest\b/i.test(partial.name || "") || /(^|[^a-z])test([^a-z]|$)/i.test(email.split("@")[0]) || email.endsWith("@example.com");
+}
+
 export function buildReminderEmail(partial: ReminderCandidate) {
   const firstName = (partial.name || "").trim().split(/\s+/)[0] || "there";
   const celebration = (partial.celebration_type || "celebration").toLowerCase();
@@ -36,7 +45,7 @@ export function buildReminderEmail(partial: ReminderCandidate) {
   const subject = "Your Lady Victoria Designs inquiry is saved";
   const paragraphs = [
     `Hi ${firstName},`,
-    `You recently started an inquiry with Lady Victoria Designs about your ${celebration}, and we saved everything you shared. If you would still like to explore it, finishing takes about a minute.`,
+    `You recently started an inquiry with Lady Victoria Designs about your ${celebration}. If you would still like to share your plans with us, the form takes just a couple of minutes.`,
     `No pressure at all if your plans have changed. And if you would rather talk it through first, just reply to this email.`,
   ];
   const font = "font:15px/1.6 Arial, Helvetica, sans-serif;color:#222222";
@@ -84,12 +93,22 @@ export async function runPartialReminders(now = new Date()) {
   if (!available) return { available: false, sent: 0, claimed: 0, candidates: 0 };
   let claimed = 0;
   let sent = 0;
+  let skipped = 0;
+  const seen = new Set<string>();
   for (const partial of candidates) {
+    const email = partial.email.trim().toLowerCase();
+    // One reminder per person, not per visit; never to someone who already inquired,
+    // to a known blocked sender, or to an obvious test entry.
+    if (seen.has(email) || isTestOrBlocked(partial) || await reminderAlreadyHandled(email)) {
+      skipped++;
+      continue;
+    }
+    seen.add(email);
     // Stamp first: the stamp is the claim, so overlapping runs can never
     // send the same person two reminders.
     if (!await markReminderSent(partial.id)) continue;
     claimed++;
     if (await sendReminder(partial)) sent++;
   }
-  return { available: true, sent, claimed, candidates: candidates.length };
+  return { available: true, sent, claimed, skipped, candidates: candidates.length };
 }
