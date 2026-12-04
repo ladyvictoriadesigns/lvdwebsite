@@ -29,17 +29,23 @@ type FormData = {
 };
 
 // Shows "Did you mean name@gmail.com?" under an email field when the domain looks mistyped.
-function EmailSuggestion({ email, onAccept }: { email: string; onAccept: (fixed: string) => void }) {
+// Continue waits until they pick one of the two buttons (Irene, Dec 4 2026). Never changes the email on its own.
+function EmailSuggestion({ email, kept, onAccept, onKeep }: { email: string; kept: boolean; onAccept: (fixed: string) => void; onKeep: () => void }) {
   const suggestion = suggestEmail(email);
-  if (!suggestion) return null;
+  if (!suggestion || kept) return null;
+  const chip = "rounded-full border px-4 py-2 font-body text-xs transition-colors text-left [overflow-wrap:anywhere]";
   return (
-    <p className="font-body text-xs text-ink/70 mt-1" role="status">
-      Did you mean{" "}
-      <button type="button" onClick={() => onAccept(suggestion)} className="underline underline-offset-2 text-ink hover:text-gold transition-colors">
-        {suggestion}
-      </button>
-      ?
-    </p>
+    <div className="mt-2 rounded-sm border border-gold/40 bg-gold/5 p-3" role="status">
+      <p className="font-body text-xs text-ink/80 mb-2">Did you mean <b className="text-ink">{suggestion}</b>?</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => onAccept(suggestion)} className={`${chip} border-ink bg-ink text-ivory hover:bg-gold hover:text-ink hover:border-gold`}>
+          Yes, use {suggestion}
+        </button>
+        <button type="button" onClick={onKeep} className={`${chip} border-ink/25 text-ink/70 hover:border-ink hover:text-ink`}>
+          No, keep {email.trim()}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -72,6 +78,13 @@ export default function InquirePage() {
   // changed Dec 2026). Only sent once they have typed something, so empty visits save nothing.
   // Name, email and phone are all required (Irene, Dec 4 2026), so every lead is callable.
   const contactReady = Boolean(formData.name.trim()) && looksLikeEmail(formData.email) && formData.phone.replace(/\D/g, "").length >= 10;
+  // The typo prompt holds Continue until they confirm or correct the email.
+  const [keptEmail, setKeptEmail] = useState("");
+  const emailKept = keptEmail !== "" && keptEmail === formData.email.trim().toLowerCase();
+  const emailNeedsAnswer = Boolean(suggestEmail(formData.email)) && !emailKept;
+  const canContinueContact = contactReady && !emailNeedsAnswer;
+  // Last step opens a review screen first; nothing sends until "Send Inquiry".
+  const [reviewing, setReviewing] = useState(false);
   const startedContact = Boolean(formData.name.trim() || formData.email.trim() || formData.phone.trim());
   const leadDraft = useLeadDraft({
     form: "inquire",
@@ -109,7 +122,7 @@ export default function InquirePage() {
       );
     }, containerRef);
     return () => ctx.revert();
-  }, [step]);
+  }, [step, reviewing]);
 
   const nextStep = () => {
     if (step < 5) setStep(step + 1);
@@ -221,7 +234,7 @@ export default function InquirePage() {
           {step <= 5 && (
             <div className="mb-10">
               <p className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold mb-2" aria-live="polite">
-                Step {step} of 5
+                {step === 5 && reviewing ? "Review and send" : `Step ${step} of 5`}
               </p>
               <div
                 className="h-[3px] w-full bg-ink/10 rounded-full overflow-hidden"
@@ -238,7 +251,7 @@ export default function InquirePage() {
           
           {/* STEP 1: Contact details first (Irene, Dec 4 2026). Name, email and phone all required. */}
           {step === 1 && (
-            <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (contactReady) nextStep(); }}>
+            <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (canContinueContact) nextStep(); }}>
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">01</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Let&rsquo;s start with you.</h1>
@@ -246,7 +259,7 @@ export default function InquirePage() {
               </div>
 
               <div className="flex flex-col gap-8 mb-12">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <div className="flex flex-col gap-8">
                   <div className="flex flex-col gap-2 relative group">
                     <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
                       Your Name(s) *
@@ -275,10 +288,15 @@ export default function InquirePage() {
                       className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
                       placeholder="you@example.com"
                     />
-                    <EmailSuggestion email={formData.email} onAccept={(fixed) => setFormData((prev) => ({ ...prev, email: fixed }))} />
+                    <EmailSuggestion
+                      email={formData.email}
+                      kept={emailKept}
+                      onAccept={(fixed) => setFormData((prev) => ({ ...prev, email: fixed }))}
+                      onKeep={() => setKeptEmail(formData.email.trim().toLowerCase())}
+                    />
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <div className="flex flex-col gap-8">
                   <div className="flex flex-col gap-2 relative group">
                     <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
                       Phone Number *
@@ -301,7 +319,7 @@ export default function InquirePage() {
                 <Magnetic>
                   <button 
                     type="submit"
-                    disabled={!contactReady}
+                    disabled={!canContinueContact}
                     className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 disabled:hover:bg-ink disabled:hover:text-ivory flex items-center gap-3 rounded-full"
                   >
                     Continue <span className="text-sm">→</span>
@@ -544,8 +562,8 @@ export default function InquirePage() {
           )}
 
           {/* STEP 5: Budget (required), then vision and photos (optional), then submit */}
-          {step === 5 && (
-            <form className="step-content" onSubmit={submitForm}>
+          {step === 5 && !reviewing && (
+            <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (formData.investment) setReviewing(true); }}>
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">05</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Last step: your budget and vision</h1>
@@ -702,17 +720,86 @@ export default function InquirePage() {
                 <Magnetic>
                   <button 
                     type="submit"
-                    disabled={isSubmitting || !formData.investment}
+                    disabled={!formData.investment}
                     className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.15em] sm:tracking-[0.2em] px-5 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors flex items-center gap-3 rounded-full shadow-lg text-left disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {isSubmitting ? "Submitting..." : "Submit Consultation Request"} <span className="text-sm">↗</span>
+                    Review &amp; Send <span className="text-sm">→</span>
+                  </button>
+                </Magnetic>
+              </div>
+
+            </form>
+          )}
+
+          {/* REVIEW: one last look at how we will reach them before anything sends (Irene, Dec 4 2026). */}
+          {step === 5 && reviewing && (
+            <form className="step-content" onSubmit={submitForm}>
+              <div className="mb-10">
+                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Before you send</h1>
+                <p className="font-body text-sm text-ink/70">Please check how we can reach you. Irene will follow up here.</p>
+              </div>
+
+              <dl className="border border-ink/15 rounded-sm divide-y divide-ink/10 mb-6">
+                {[
+                  { label: "Name", value: formData.name.trim() },
+                  { label: "Email", value: formData.email.trim() },
+                  { label: "Phone", value: formData.phone.trim() },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-4 p-4">
+                    <div className="min-w-0">
+                      <dt className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold">{row.label}</dt>
+                      <dd className="font-display text-xl text-ink break-all">{row.value}</dd>
+                    </div>
+                    <button type="button" onClick={() => { setReviewing(false); setStep(1); }} className="shrink-0 font-body text-xs uppercase tracking-widest text-ink/60 underline underline-offset-4 hover:text-gold">
+                      Edit
+                    </button>
+                  </div>
+                ))}
+              </dl>
+
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 font-body text-sm text-ink/75 mb-10">
+                {[
+                  { label: "Celebration", value: formData.celebrationType, step: 2 },
+                  { label: "Date", value: formData.dateUndecided ? "Not sure yet" : formData.date, step: 3 },
+                  { label: "Venue", value: formData.venueUndecided ? "Still looking" : formData.venue, step: 3 },
+                  { label: "Guests", value: formData.guestCount, step: 3 },
+                  { label: "Florals & decor", value: formData.investment, step: 5 },
+                ].map((row) => (
+                  <div key={row.label}>
+                    <dt className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/45 font-semibold">{row.label}</dt>
+                    <dd>
+                      {row.value || "Not given"}{" "}
+                      <button type="button" onClick={() => { setReviewing(false); setStep(row.step); }} className="font-body text-[11px] text-ink/50 underline underline-offset-2 hover:text-gold">
+                        edit
+                      </button>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              {submitError && (
+                <p className="font-body text-xs text-red-700 bg-red-50 border border-red-100 px-4 py-3 mb-6" role="alert">
+                  {submitError}
+                </p>
+              )}
+
+              <div className="flex justify-between items-center gap-4">
+                <button type="button" onClick={() => setReviewing(false)} className="shrink-0 font-body text-xs uppercase tracking-widest text-ink/50 hover:text-ink transition-colors flex items-center gap-2">
+                  <span>←</span> Back
+                </button>
+                <Magnetic>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.15em] sm:tracking-[0.2em] px-5 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors flex items-center gap-3 rounded-full shadow-lg text-left disabled:opacity-60 disabled:cursor-wait"
+                  >
+                    {isSubmitting ? "Sending..." : "Send Inquiry"} <span className="text-sm">↗</span>
                   </button>
                 </Magnetic>
               </div>
               <p className="font-body text-[9px] text-ink/50 text-right mt-4">
                 Your details remain strictly confidential with Irene and our team.
               </p>
-
             </form>
           )}
 
