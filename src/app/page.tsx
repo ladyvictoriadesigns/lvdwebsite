@@ -8,6 +8,7 @@ import CurtsyStatement from "@/components/sections/CurtsyStatement";
 import Services from "@/components/sections/Services";
 import MeetIrene from "@/components/sections/MeetIrene";
 import Testimonials from "@/components/sections/Testimonials";
+import Resources from "@/components/sections/Resources";
 import Contact from "@/components/sections/Contact";
 
 export default function Home() {
@@ -24,6 +25,7 @@ export default function Home() {
       <ParallaxDivider />
       <Services />
       <Testimonials />
+      <Resources />
       <Contact />
     </main>
   );

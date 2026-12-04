@@ -35,6 +35,8 @@ export default function Footer() {
           <Link href="/gallery" className="font-body text-sm hover:text-gold transition-colors w-fit">Gallery</Link>
           <Link href="/testimonials" className="font-body text-sm hover:text-gold transition-colors w-fit">Kind Words</Link>
           <Link href="/journal" className="font-body text-sm hover:text-gold transition-colors w-fit">Journal</Link>
+          <Link href="/venue-checklist" className="font-body text-sm hover:text-gold transition-colors w-fit">Venue Checklist</Link>
+          <Link href="/wedding-budget-workbook" className="font-body text-sm hover:text-gold transition-colors w-fit">Budget Workbook</Link>
           <Link href="/inquire" className="font-body text-sm hover:text-gold transition-colors w-fit">Inquire</Link>
         </div>
 
