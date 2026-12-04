@@ -524,7 +524,7 @@ export default function InquirePage() {
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold">
-                      Decor budget *
+                      Floral &amp; decor design budget *
                     </label>
                     {isIntimateGuestCount && (
                       <span className="font-body text-[9px] uppercase tracking-widest text-gold font-semibold bg-gold/10 px-2.5 py-0.5 rounded-full">
@@ -534,7 +534,7 @@ export default function InquirePage() {
                   </div>
 
                   <p className="font-body text-xs text-ink/60">
-                    Your estimated budget for decor only.
+                    Just your florals and decor, <strong className="font-semibold text-ink/80">not your total wedding budget.</strong>
                   </p>
 
                   <div className="flex flex-col gap-2.5">
