@@ -522,10 +522,10 @@ export default function InquirePage() {
 
                 {/* Investment Budget Selector (Dynamic based on Guest Count) */}
                 <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
-                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold">
-                      Floral &amp; decor design budget *
-                    </label>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="inquiry-budget-question" className="font-display text-2xl sm:text-[1.7rem] text-ink leading-snug">
+                      What would you like to invest in florals and decor?
+                    </h2>
                     {isIntimateGuestCount && (
                       <span className="font-body text-[9px] uppercase tracking-widest text-gold font-semibold bg-gold/10 px-2.5 py-0.5 rounded-full">
                         Intimate Event Pricing Unlocked
@@ -533,11 +533,11 @@ export default function InquirePage() {
                     )}
                   </div>
 
-                  <p className="font-body text-xs text-ink/60">
-                    Just your florals and decor, <strong className="font-semibold text-ink/80">not your total wedding budget.</strong>
+                  <p className="font-body text-sm text-ink/65">
+                    Separate from your venue, catering, photography and attire.
                   </p>
 
-                  <div className="flex flex-col gap-2.5">
+                  <div className="flex flex-col gap-2.5" role="group" aria-labelledby="inquiry-budget-question">
                     {(isIntimateGuestCount
                       ? [
                           { tier: "$4,000 – $10,000", label: "Intimate Gathering / Micro-Celebration", sub: "Designed specifically for gatherings under 50 guests" },
@@ -558,14 +558,14 @@ export default function InquirePage() {
                         }`}
                       >
                         <div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-baseline gap-x-2">
                             <span className={`font-display text-lg ${formData.investment === item.tier ? 'text-gold' : 'text-ink font-semibold'}`}>
                               {item.tier}
                             </span>
-                            <span className="font-body text-xs opacity-75">· {item.label}</span>
+                            <span className="font-body text-xs opacity-80">for florals &amp; decor</span>
                           </div>
                           <p className={`font-body text-[11px] mt-0.5 ${formData.investment === item.tier ? 'text-ivory/70' : 'text-ink/55'}`}>
-                            {item.sub}
+                            <span className="font-semibold">{item.label}</span> · {item.sub}
                           </p>
                         </div>
                         {formData.investment === item.tier && <span className="text-gold font-bold">✓</span>}
