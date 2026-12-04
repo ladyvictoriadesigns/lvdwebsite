@@ -30,9 +30,9 @@ type FormData = {
 
 // Shows "Did you mean name@gmail.com?" under an email field when the domain looks mistyped.
 // Continue waits until they pick one of the two buttons (Irene, Dec 4 2026). Never changes the email on its own.
-function EmailSuggestion({ email, kept, onAccept, onKeep }: { email: string; kept: boolean; onAccept: (fixed: string) => void; onKeep: () => void }) {
+function EmailSuggestion({ email, show, onAccept, onKeep }: { email: string; show: boolean; onAccept: (fixed: string) => void; onKeep: () => void }) {
   const suggestion = suggestEmail(email);
-  if (!suggestion || kept) return null;
+  if (!suggestion || !show) return null;
   const chip = "rounded-full border px-4 py-2 font-body text-xs transition-colors text-left [overflow-wrap:anywhere]";
   return (
     <div className="mt-2 rounded-sm border border-gold/40 bg-gold/5 p-3" role="status">
@@ -82,7 +82,10 @@ export default function InquirePage() {
   const [keptEmail, setKeptEmail] = useState("");
   const emailKept = keptEmail !== "" && keptEmail === formData.email.trim().toLowerCase();
   const emailNeedsAnswer = Boolean(suggestEmail(formData.email)) && !emailKept;
-  const canContinueContact = contactReady && !emailNeedsAnswer;
+  // Quiet while they type ("gmail.c" is just unfinished). Checked when they leave the
+  // email box or press Continue; then the prompt shows and Continue waits for an answer.
+  const [emailChecked, setEmailChecked] = useState(false);
+  const showEmailPrompt = emailChecked && emailNeedsAnswer;
   // Last step opens a review screen first; nothing sends until "Send Inquiry".
   const [reviewing, setReviewing] = useState(false);
   const startedContact = Boolean(formData.name.trim() || formData.email.trim() || formData.phone.trim());
@@ -251,7 +254,12 @@ export default function InquirePage() {
           
           {/* STEP 1: Contact details first (Irene, Dec 4 2026). Name, email and phone all required. */}
           {step === 1 && (
-            <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (canContinueContact) nextStep(); }}>
+            <form className="step-content" onSubmit={(e) => {
+              e.preventDefault();
+              if (!contactReady) return;
+              if (emailNeedsAnswer) { setEmailChecked(true); return; }
+              nextStep();
+            }}>
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">01</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Let&rsquo;s start with you.</h1>
@@ -284,13 +292,14 @@ export default function InquirePage() {
                       inputMode="email"
                       required
                       value={formData.email}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                      onChange={(e) => { setEmailChecked(false); setFormData((prev) => ({ ...prev, email: e.target.value })); }}
+                      onBlur={() => setEmailChecked(true)}
                       className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
                       placeholder="you@example.com"
                     />
                     <EmailSuggestion
                       email={formData.email}
-                      kept={emailKept}
+                      show={showEmailPrompt}
                       onAccept={(fixed) => setFormData((prev) => ({ ...prev, email: fixed }))}
                       onKeep={() => setKeptEmail(formData.email.trim().toLowerCase())}
                     />
@@ -319,7 +328,7 @@ export default function InquirePage() {
                 <Magnetic>
                   <button 
                     type="submit"
-                    disabled={!canContinueContact}
+                    disabled={!contactReady || showEmailPrompt}
                     className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 disabled:hover:bg-ink disabled:hover:text-ivory flex items-center gap-3 rounded-full"
                   >
                     Continue <span className="text-sm">→</span>
