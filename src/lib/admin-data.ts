@@ -150,6 +150,18 @@ export async function updateLeadStatus(id: string, status: LeadStatus) {
   return rows[0];
 }
 
+/** The newest note on a lead, used to spot an accidental double-save of the same note. */
+export async function getLatestLeadNote(id: string) {
+  const { url } = databaseConfig();
+  const response = await fetch(`${url}/rest/v1/lead_notes?lead_id=eq.${encodeURIComponent(id)}&select=id,lead_id,created_at,author_name,body&order=created_at.desc&limit=1`, {
+    headers: databaseHeaders(),
+    cache: "no-store",
+  });
+  if (!response.ok) return null;
+  const rows = await response.json().catch(() => []);
+  return Array.isArray(rows) && rows[0] ? rows[0] as LeadNote : null;
+}
+
 export async function addLeadNote(id: string, body: string, authorName: string) {
   const { url } = databaseConfig();
   const response = await fetch(`${url}/rest/v1/lead_notes`, {

@@ -3,9 +3,9 @@
 import { FormEvent, MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { LEAD_STATUSES } from "@/lib/admin-types";
-import { consultationLabel } from "@/lib/consultation-display";
+import { consultationLabel, consultationOutcomeMissing } from "@/lib/consultation-display";
 import { adSourceLabel } from "@/lib/ad-source";
-import { filterInquiries, lastActivityAt, latestView, viewState, isUnread, inquiryCounts, type InquiryFilters } from "@/lib/inquiry-views";
+import { duplicateLeadIds, filterInquiries, lastActivityAt, latestView, viewState, isUnread, inquiryCounts, type InquiryFilters } from "@/lib/inquiry-views";
 import type { AdminLead, AdminUser, LeadNote, LeadStatus, LeadActivity, LeadAppointment } from "@/lib/admin-types";
 import styles from "./inquiries.module.css";
 import SalesControls, { type SalesUpdate } from "./SalesControls";
@@ -120,6 +120,7 @@ export default function InquiriesDashboard({
   const [sort, setSort] = useState<InquiryFilters["sort"]>("newest");
   const [openVersion, setOpenVersion] = useState(0);
   const recordedViews = useRef(new Set<string>());
+  const noteSavingRef = useRef(false);
   const detailPanelRef = useRef<HTMLElement>(null);
   const detailScrollRef = useRef<HTMLDivElement>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(Boolean(initialSelectedId));
@@ -140,6 +141,7 @@ export default function InquiriesDashboard({
     return attentionLeads.filter((lead) => keep.has(lead.id));
   }, [leads, search, statusFilter, viewFilter, notesFilter, sort, user.id, attentionOnly, attentionLeads]);
   const counts = inquiryCounts(leads, user.id);
+  const duplicateIds = useMemo(() => duplicateLeadIds(leads), [leads]);
   const selected = leads.find((lead) => lead.id === selectedId) || null;
   const selectedGmailUrl = selected?.email ? gmailComposeUrl(selected.email, selected.name) : "";
   const trackingAvailable = Boolean(initialLeads[0]?.tracking_started_at);
@@ -387,10 +389,16 @@ export default function InquiriesDashboard({
   async function saveNote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selected) return;
+    // One save in flight at a time: a stalled "Saving…" used to invite a
+    // second click that stored the same note twice. The server also hands
+    // back the already-saved note for an identical retry (see the inquiries
+    // API route), and the merge below drops any copy of that note's id.
+    if (noteSavingRef.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const body = String(data.get("note") || "").trim();
     if (!body) return;
+    noteSavingRef.current = true;
     setSavingNote(true);
     setError("");
     try {
@@ -399,12 +407,13 @@ export default function InquiriesDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ body }),
       }));
-      setLeads((current) => current.map((lead) => lead.id === selected.id ? { ...lead, notes: [result.note, ...lead.notes], activity: result.activity ? [result.activity, ...(lead.activity || [])] : lead.activity } : lead));
+      setLeads((current) => current.map((lead) => lead.id === selected.id ? { ...lead, notes: [result.note, ...lead.notes.filter((note) => note.id !== result.note.id)], activity: result.activity ? [result.activity, ...(lead.activity || [])] : lead.activity } : lead));
       form.reset();
       announce("Note saved.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "That note could not be saved.");
     } finally {
+      noteSavingRef.current = false;
       setSavingNote(false);
     }
   }
@@ -532,6 +541,7 @@ export default function InquiriesDashboard({
                       <span className={styles.cardTitle}>{trackingAvailable && isUnread(lead, user.id) && <span className={styles.unreadDot} aria-label="Unread for you" />}<b>{lead.name || "New inquiry"}</b></span>
                       <span className={styles.cardEvent}>{readableDate(lead.event_date, lead.date_undecided)}</span>
                       <span className={styles.cardBadges}><span>{STATUS_LABELS[lead.status]}</span><span>{lead.notes.length} {lead.notes.length === 1 ? "note" : "notes"}</span>
+                        {duplicateIds.has(lead.id) && <span className={styles.duplicateBadge}>Possible duplicate</span>}
                         <span>{trackingAvailable ? isUnread(lead, user.id) ? "Unread for you" : "Read by you" : "Read tracking unavailable"}</span>
                       </span>
                       <span className={styles.cardConsultation}>{consultationLabel(lead)}</span>
@@ -560,11 +570,15 @@ export default function InquiriesDashboard({
 
                 <div key={selected.id} ref={detailScrollRef} className={styles.detailScroll}>
                   {(message || error) && <p className={error ? styles.toastError : styles.toast} role={error ? "alert" : "status"}>{error || message}</p>}
+                  {duplicateIds.has(selected.id) && <p className={styles.duplicateNotice}>Possible duplicate: another inquiry shares this name or email. Nothing has been merged; this flag is only a heads-up.</p>}
                   {!visibleLeads.some((lead) => lead.id === selected.id) && <p className={styles.trackingNotice}>This open inquiry no longer matches your filters. Its details stay open until you choose another inquiry or change filters.</p>}
                   <section className={styles.consultationBlock} aria-label="Design consultation">
                     <h3>Design consultation</h3>
                     <p>{consultationLabel(selected)}</p>
                     <small>Synced from Calendly. Scheduling does not confirm attendance or a booked event.</small>
+                    {consultationOutcomeMissing(selected) && (
+                      <p className={styles.outcomePrompt}>This consultation has passed and its outcome isn&rsquo;t recorded yet. Please record it under <b>Sales</b> below: Completed or No-show.</p>
+                    )}
                   </section>
                   {selected.sales_available !== false && <SalesControls lead={selected} onUpdate={updateSales} />}
                   <section className={styles.statusControls} aria-label="Inquiry status">
@@ -706,7 +720,7 @@ export default function InquiriesDashboard({
                   <section className={styles.detailSection}>
                     <div className={styles.notesHeading}><h3>Private notes</h3><span>Only the studio can see these</span></div>
                     <form key={selected.id} className={styles.noteForm} onSubmit={saveNote}>
-                      <textarea aria-label="Private note" name="note" placeholder="Add a reminder, thought, or follow-up…" rows={3} maxLength={4000} />
+                      <textarea aria-label="Private note" name="note" placeholder="Add a reminder, thought, or follow-up…" rows={3} maxLength={4000} disabled={savingNote} />
                       <button type="submit" disabled={savingNote}>{savingNote ? "Saving…" : "Save note"}</button>
                     </form>
                     <div className={styles.notesList}>
