@@ -70,6 +70,8 @@ export default function InquirePage() {
   // Partial inquiry autosave (see src/lib/use-lead-draft.ts).
   // "contact_first" tells the portal which step names to show for this draft (the order
   // changed Dec 2026). Only sent once they have typed something, so empty visits save nothing.
+  // Name, email and phone are all required (Irene, Dec 4 2026), so every lead is callable.
+  const contactReady = Boolean(formData.name.trim()) && looksLikeEmail(formData.email) && formData.phone.replace(/\D/g, "").length >= 10;
   const startedContact = Boolean(formData.name.trim() || formData.email.trim() || formData.phone.trim());
   const leadDraft = useLeadDraft({
     form: "inquire",
@@ -214,14 +216,33 @@ export default function InquirePage() {
       {/* RIGHT SIDE (OR FULL SCREEN ON CONFIRMATION): The Form */}
       <div className={`w-full ${step === 6 ? 'lg:w-full max-w-[1200px] mx-auto pt-32' : 'lg:w-1/2 pt-12'} flex justify-center lg:items-center lg:pt-32 pb-16 px-6 lg:px-20 z-20 min-h-[60vh]`}>
         <div ref={containerRef} className={`w-full ${step === 6 ? 'max-w-[1000px]' : 'max-w-[600px]'} relative`}>
+
+          {/* Progress bar: thin gold line that fills as they move through the five steps. */}
+          {step <= 5 && (
+            <div className="mb-10">
+              <p className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold mb-2" aria-live="polite">
+                Step {step} of 5
+              </p>
+              <div
+                className="h-[3px] w-full bg-ink/10 rounded-full overflow-hidden"
+                role="progressbar"
+                aria-label="Inquiry progress"
+                aria-valuemin={1}
+                aria-valuemax={5}
+                aria-valuenow={step}
+              >
+                <div className="h-full bg-gold rounded-full transition-[width] duration-500 ease-out" style={{ width: `${(step / 5) * 100}%` }} />
+              </div>
+            </div>
+          )}
           
-          {/* STEP 1: Contact details first (Irene, Dec 4 2026). Email required, phone optional. */}
+          {/* STEP 1: Contact details first (Irene, Dec 4 2026). Name, email and phone all required. */}
           {step === 1 && (
-            <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (formData.name.trim() && looksLikeEmail(formData.email)) nextStep(); }}>
+            <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (contactReady) nextStep(); }}>
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">01</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Let&rsquo;s start with you.</h1>
-                <p className="font-body text-sm text-ink/70">Irene will review your vision and follow up directly. Email is all we need.</p>
+                <p className="font-body text-sm text-ink/70">Irene will review your vision and follow up directly.</p>
               </div>
 
               <div className="flex flex-col gap-8 mb-12">
@@ -260,11 +281,12 @@ export default function InquirePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                   <div className="flex flex-col gap-2 relative group">
                     <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                      Phone Number (Optional)
+                      Phone Number *
                     </label>
                     <input 
                       type="tel" 
                       autoComplete="tel"
+                      required
                       value={formData.phone}
                       onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
                       className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
@@ -279,7 +301,7 @@ export default function InquirePage() {
                 <Magnetic>
                   <button 
                     type="submit"
-                    disabled={!formData.name.trim() || !looksLikeEmail(formData.email)}
+                    disabled={!contactReady}
                     className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 disabled:hover:bg-ink disabled:hover:text-ivory flex items-center gap-3 rounded-full"
                   >
                     Continue <span className="text-sm">→</span>

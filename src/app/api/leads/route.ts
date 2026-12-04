@@ -14,8 +14,7 @@ export const maxDuration = 90;
 
 const LEAD_SOURCES = new Set(["inquire", "consultation", "reserve", "style_quiz", "venue_checklist"]);
 // The checklist download form asks for no phone number, to keep signups quick.
-// The inquiry form asks for one but lets people skip it (Irene, Dec 3 2026: step 5 drop-off).
-const PHONE_OPTIONAL_SOURCES = new Set(["venue_checklist", "inquire"]);
+const PHONE_OPTIONAL_SOURCES = new Set(["venue_checklist"]);
 const BLOCKED_EMAILS = new Set(["emmahines23@gmail.com", "emmahines23@gamil.com"]);
 const BLOCKED_PHONES = new Set(["302233290", "3022333290"]);
 // Same network hash on both known inquiries; uses the existing storage hash format.
@@ -227,7 +226,7 @@ ${source === "venue_checklist" ? "Venue Checklist Downloaded by" : "New Inquiry 
 Contact Details:
 Name: ${name}
 Email: ${email}
-Phone: ${phone || (source === "venue_checklist" ? "Not asked" : "Not given")}
+Phone: ${phone || "Not asked"}
 
 Event Details:
 Inquiry Type: ${lead.source}

@@ -105,12 +105,11 @@ test('unrelated contacts still submit successfully, including someone with the s
   assert.equal(effects.notifications, 1);
 });
 
-test('the inquiry form submits with email only; other forms still need a phone', async () => {
+test('the inquiry form needs a phone; the checklist signup does not', async () => {
   const { submit, effects } = setup();
-  const inquiry = await submit({ source: 'inquire', name: 'Email Only', email: 'emailonly@example.com', phone: '' });
-  assert.equal(inquiry.status, 200);
-  assert.equal(effects.writes, 1);
-  const reserve = await submit({ source: 'reserve', name: 'No Phone', email: 'nophone@example.com', phone: '' });
-  assert.equal(reserve.status, 400);
-  assert.equal(effects.writes, 1);
+  const inquiry = await submit({ source: 'inquire', name: 'No Phone', email: 'nophone@example.com', phone: '' });
+  assert.equal(inquiry.status, 400);
+  assert.equal(effects.writes, 0);
+  const checklist = await submit({ source: 'venue_checklist', name: 'Checklist', email: 'checklist@example.com', phone: '' });
+  assert.equal(checklist.status, 200);
 });
