@@ -4,6 +4,8 @@
 // Table: supabase/partial-leads-schema.sql. A partial never fires a Meta Lead or an email.
 
 const FIVE_STEPS = ["Celebration", "Venue, date & guests", "Services", "Vision & investment", "Contact details"];
+/** The Inquire page asks for contact details first since Dec 2026. Its drafts carry extra.stepOrder = "contact_first". */
+const CONTACT_FIRST_STEPS = ["Contact details", "Celebration", "Venue, date & guests", "Services", "Vision & investment"];
 
 /** Each form that autosaves: its portal label and step names (step N = names[N - 1]). */
 export const DRAFT_FORMS = {
@@ -21,8 +23,9 @@ export function isDraftForm(value: unknown): value is DraftForm {
   return typeof value === "string" && Object.prototype.hasOwnProperty.call(DRAFT_FORMS, value);
 }
 
-export function stepLabel(form: string, step: number) {
-  const steps: readonly string[] = isDraftForm(form) ? DRAFT_FORMS[form].steps : FIVE_STEPS;
+export function stepLabel(form: string, step: number, extra?: Record<string, unknown>) {
+  const steps: readonly string[] = extra?.stepOrder === "contact_first" ? CONTACT_FIRST_STEPS
+    : isDraftForm(form) ? DRAFT_FORMS[form].steps : FIVE_STEPS;
   return steps[step - 1] ?? `Step ${step}`;
 }
 

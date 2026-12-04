@@ -13,12 +13,13 @@ function eventDate(lead: PartialLead) {
 
 function progress(lead: PartialLead) {
   if (lead.step_total <= 1) return "Started the form but didn’t send it";
-  return `Stopped at step ${lead.step_reached} of ${lead.step_total}: ${stepLabel(lead.form, lead.step_reached)}`;
+  return `Stopped at step ${lead.step_reached} of ${lead.step_total}: ${stepLabel(lead.form, lead.step_reached, lead.extra)}`;
 }
 
 const EXTRA_LABELS: Record<string, string> = {
   quizResultTier: "Quiz result", quizScore: "Quiz score", weddingYear: "Wedding year",
   multicultural: "Multicultural", package: "Package", bookedVendors: "Already booked",
+  venueUndecided: "Still looking for a venue",
 };
 
 /** Unfinished inquiries from every website lead form, for follow-up. */
@@ -51,7 +52,7 @@ export default function PartialLeadsPanel({ partials }: { partials: PartialLead[
                   {details.length ? details.join(" · ") : <span className={styles.muted}>No event details yet</span>}
                   {lead.services.length > 0 && <span className={styles.services}>{lead.services.join(", ")}</span>}
                   {Object.entries(lead.extra || {}).filter(([key, value]) => EXTRA_LABELS[key] && value !== "" && value !== null).map(([key, value]) =>
-                    <span key={key} className={styles.services}>{EXTRA_LABELS[key]}: {String(value)}</span>)}
+                    <span key={key} className={styles.services}>{value === true ? EXTRA_LABELS[key] : `${EXTRA_LABELS[key]}: ${String(value)}`}</span>)}
                   {lead.vision && <span className={styles.vision}>“{lead.vision.length > 180 ? `${lead.vision.slice(0, 180)}…` : lead.vision}”</span>}
                 </div>
                 <div className={styles.time}>Last active {when(lead.updated_at)}{lead.page ? ` on ${lead.page}` : ""}</div>

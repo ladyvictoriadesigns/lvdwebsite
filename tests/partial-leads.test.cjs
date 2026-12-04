@@ -37,6 +37,9 @@ test('cleans form fields and ignores an empty form', () => {
   assert.equal(lib.isDraftForm('inquire'), true);
   assert.equal(lib.isDraftForm('toString'), false);
   assert.equal(lib.stepLabel('consultation', 3), 'Services');
+  assert.equal(lib.stepLabel('inquire', 1, { stepOrder: 'contact_first' }), 'Contact details');
+  assert.equal(lib.stepLabel('inquire', 5, { stepOrder: 'contact_first' }), 'Vision & investment');
+  assert.equal(lib.stepLabel('inquire', 5), 'Contact details');
   const extra = lib.cleanExtra({ quizResultTier: 'Elegant', quizScore: 40, 'bad key': 'x', nested: { a: 1 }, empty: '' });
   assert.deepEqual({ ...extra }, { quizResultTier: 'Elegant', quizScore: 40 });
   assert.equal(lib.hasAnyAnswer(lib.cleanDraftFields({}), { weddingYear: '2027' }), true);

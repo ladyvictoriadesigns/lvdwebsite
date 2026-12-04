@@ -68,7 +68,15 @@ export default function InquirePage() {
   const [submitError, setSubmitError] = useState("");
 
   // Partial inquiry autosave (see src/lib/use-lead-draft.ts).
-  const leadDraft = useLeadDraft({ form: "inquire", step: Math.min(step, 5), fields: formData });
+  // "contact_first" tells the portal which step names to show for this draft (the order
+  // changed Dec 2026). Only sent once they have typed something, so empty visits save nothing.
+  const startedContact = Boolean(formData.name.trim() || formData.email.trim() || formData.phone.trim());
+  const leadDraft = useLeadDraft({
+    form: "inquire",
+    step: Math.min(step, 5),
+    fields: formData,
+    extra: startedContact ? { stepOrder: "contact_first", venueUndecided: formData.venueUndecided || undefined } : {},
+  });
 
   const isInitialMount = useRef(true);
 
@@ -207,11 +215,85 @@ export default function InquirePage() {
       <div className={`w-full ${step === 6 ? 'lg:w-full max-w-[1200px] mx-auto pt-32' : 'lg:w-1/2 pt-12'} flex justify-center lg:items-center lg:pt-32 pb-16 px-6 lg:px-20 z-20 min-h-[60vh]`}>
         <div ref={containerRef} className={`w-full ${step === 6 ? 'max-w-[1000px]' : 'max-w-[600px]'} relative`}>
           
-          {/* STEP 1: Celebration Type */}
+          {/* STEP 1: Contact details first (Irene, Dec 4 2026). Email required, phone optional. */}
           {step === 1 && (
-            <div className="step-content">
+            <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (formData.name.trim() && looksLikeEmail(formData.email)) nextStep(); }}>
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">01</span>
+                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Let&rsquo;s start with you.</h1>
+                <p className="font-body text-sm text-ink/70">Irene will review your vision and follow up directly. Email is all we need.</p>
+              </div>
+
+              <div className="flex flex-col gap-8 mb-12">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                  <div className="flex flex-col gap-2 relative group">
+                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
+                      Your Name(s) *
+                    </label>
+                    <input 
+                      type="text" 
+                      autoComplete="name"
+                      required
+                      placeholder="e.g. Nicole & Alexander"
+                      value={formData.name}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-display text-xl text-ink outline-none focus:border-gold transition-colors"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2 relative group">
+                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
+                      Email Address *
+                    </label>
+                    <input 
+                      type="email" 
+                      autoComplete="email"
+                      inputMode="email"
+                      required
+                      value={formData.email}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
+                      placeholder="you@example.com"
+                    />
+                    <EmailSuggestion email={formData.email} onAccept={(fixed) => setFormData((prev) => ({ ...prev, email: fixed }))} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                  <div className="flex flex-col gap-2 relative group">
+                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
+                      Phone Number (Optional)
+                    </label>
+                    <input 
+                      type="tel" 
+                      autoComplete="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
+                      placeholder="(202) 555-0123"
+                    />
+                  </div>
+
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <Magnetic>
+                  <button 
+                    type="submit"
+                    disabled={!formData.name.trim() || !looksLikeEmail(formData.email)}
+                    className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 disabled:hover:bg-ink disabled:hover:text-ivory flex items-center gap-3 rounded-full"
+                  >
+                    Continue <span className="text-sm">→</span>
+                  </button>
+                </Magnetic>
+              </div>
+            </form>
+          )}
+
+          {/* STEP 2: Celebration Type */}
+          {step === 2 && (
+            <div className="step-content">
+              <div className="mb-10">
+                <span className="text-gold font-display text-lg mb-3 block">02</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">What are we celebrating?</h1>
                 <p className="font-body text-sm text-ink/70">Choose the closest fit for your event.</p>
               </div>
@@ -248,30 +330,14 @@ export default function InquirePage() {
                 ))}
               </div>
 
-              <div className="flex flex-col gap-2 relative group mb-12">
-                <label htmlFor="inquiry-email-start" className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                  Your Email *
-                </label>
-                <input
-                  id="inquiry-email-start"
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                  className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
-                  placeholder="you@example.com"
-                />
-                <EmailSuggestion email={formData.email} onAccept={(fixed) => setFormData((prev) => ({ ...prev, email: fixed }))} />
-                <p className="font-body text-xs text-ink/55">This is where we&rsquo;ll send your proposal.</p>
-              </div>
-
-              <div className="flex justify-end">
+              <div className="flex justify-between items-center">
+                <button type="button" onClick={prevStep} className="font-body text-xs uppercase tracking-widest text-ink/50 hover:text-ink transition-colors flex items-center gap-2">
+                  <span>←</span> Back
+                </button>
                 <Magnetic>
                   <button 
                     onClick={nextStep}
-                    disabled={!formData.celebrationType || !looksLikeEmail(formData.email)}
+                    disabled={!formData.celebrationType}
                     className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 disabled:hover:bg-ink disabled:hover:text-ivory flex items-center gap-3 rounded-full"
                   >
                     Continue <span className="text-sm">→</span>
@@ -281,11 +347,11 @@ export default function InquirePage() {
             </div>
           )}
 
-          {/* STEP 2: Date, Venue & Guest Count */}
-          {step === 2 && (
+          {/* STEP 3: Date, Venue & Guest Count */}
+          {step === 3 && (
             <div className="step-content">
               <div className="mb-10">
-                <span className="text-gold font-display text-lg mb-3 block">02</span>
+                <span className="text-gold font-display text-lg mb-3 block">03</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Where, when, &amp; how many?</h1>
                 <p className="font-body text-sm text-ink/70">Estimates are fine if details are still coming together.</p>
               </div>
@@ -394,11 +460,11 @@ export default function InquirePage() {
             </div>
           )}
 
-          {/* STEP 3: Services */}
-          {step === 3 && (
+          {/* STEP 4: Services */}
+          {step === 4 && (
             <div className="step-content">
               <div className="mb-10">
-                <span className="text-gold font-display text-lg mb-3 block">03</span>
+                <span className="text-gold font-display text-lg mb-3 block">04</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">How can we help?</h1>
                 <p className="font-body text-sm text-ink/70">Select all that apply.</p>
               </div>
@@ -455,11 +521,11 @@ export default function InquirePage() {
             </div>
           )}
 
-          {/* STEP 4: Vision & Dynamic Investment */}
-          {step === 4 && (
-            <div className="step-content">
+          {/* STEP 5: Vision & Dynamic Investment, then submit */}
+          {step === 5 && (
+            <form className="step-content" onSubmit={submitForm}>
               <div className="mb-10">
-                <span className="text-gold font-display text-lg mb-3 block">04</span>
+                <span className="text-gold font-display text-lg mb-3 block">05</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">What do you want the room to remember?</h1>
                 <p className="font-body text-sm text-ink/70">A few words are enough. We will develop the details together.</p>
               </div>
@@ -576,130 +642,55 @@ export default function InquirePage() {
 
               </div>
 
-              <div className="flex justify-between items-center">
-                <button onClick={prevStep} className="font-body text-xs uppercase tracking-widest text-ink/50 hover:text-ink transition-colors flex items-center gap-2">
+              <div className="flex flex-col gap-8 mb-12">
+                <div className="flex flex-col gap-2 relative group">
+                  <label htmlFor="inquiry-source" className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
+                    How did you hear about us?
+                  </label>
+                  <select 
+                    id="inquiry-source"
+                    value={formData.source}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, source: e.target.value }))}
+                    className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-sm text-ink outline-none focus:border-gold transition-colors cursor-pointer"
+                  >
+                    <option value="" disabled>Select one...</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="pinterest">Pinterest</option>
+                    <option value="planner-referral">Planner or Venue Referral</option>
+                    <option value="word-of-mouth">Word of Mouth / Friend</option>
+                    <option value="google">Google Search</option>
+                    <option value="weddingwire-theknot">WeddingWire / The Knot</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              {submitError && (
+                <p className="font-body text-xs text-red-700 bg-red-50 border border-red-100 px-4 py-3" role="alert">
+                  {submitError}
+                </p>
+              )}
+
+              <div className="flex justify-between items-center mt-4">
+                <button type="button" onClick={prevStep} className="font-body text-xs uppercase tracking-widest text-ink/50 hover:text-ink transition-colors flex items-center gap-2">
                   <span>←</span> Back
                 </button>
                 <Magnetic>
                   <button 
-                    onClick={nextStep}
-                    disabled={!formData.investment}
-                    className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 flex items-center gap-3 rounded-full"
+                    type="submit"
+                    disabled={isSubmitting || !formData.investment}
+                    className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors flex items-center gap-3 rounded-full shadow-lg disabled:opacity-60 disabled:cursor-wait"
                   >
-                    Continue <span className="text-sm">→</span>
+                    {isSubmitting ? "Submitting..." : "Submit Consultation Request"} <span className="text-sm">↗</span>
                   </button>
                 </Magnetic>
               </div>
-            </div>
-          )}
+              <p className="font-body text-[9px] text-ink/50 text-right mt-[-10px]">
+                Your details remain strictly confidential with Irene and our team.
+              </p>
 
-          {/* STEP 5: Contact Details (email required, phone optional) */}
-          {step === 5 && (
-            <div className="step-content">
-              <div className="mb-10">
-                <span className="text-gold font-display text-lg mb-3 block">05</span>
-                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Last step: who should we follow up with?</h1>
-                <p className="font-body text-sm text-ink/70">Irene will review your vision and follow up directly. Email is all we need.</p>
-              </div>
-
-              <form onSubmit={submitForm} className="flex flex-col gap-8 mb-12">
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                  <div className="flex flex-col gap-2 relative group">
-                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                      Your Name(s) *
-                    </label>
-                    <input 
-                      type="text" 
-                      required
-                      placeholder="e.g. Nicole & Alexander"
-                      value={formData.name}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-display text-xl text-ink outline-none focus:border-gold transition-colors"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2 relative group">
-                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                      Email Address *
-                    </label>
-                    <input 
-                      type="email" 
-                      autoComplete="email"
-                      inputMode="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
-                      placeholder="you@example.com"
-                    />
-                    <EmailSuggestion email={formData.email} onAccept={(fixed) => setFormData((prev) => ({ ...prev, email: fixed }))} />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                  <div className="flex flex-col gap-2 relative group">
-                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                      Phone Number (Optional)
-                    </label>
-                    <input 
-                      type="tel" 
-                      autoComplete="tel"
-                      value={formData.phone}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
-                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
-                      placeholder="(202) 555-0123"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-2 relative group">
-                    <label htmlFor="inquiry-source" className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                      How did you hear about us?
-                    </label>
-                    <select 
-                      id="inquiry-source"
-                      value={formData.source}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, source: e.target.value }))}
-                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-sm text-ink outline-none focus:border-gold transition-colors cursor-pointer"
-                    >
-                      <option value="" disabled>Select one...</option>
-                      <option value="instagram">Instagram</option>
-                      <option value="facebook">Facebook</option>
-                      <option value="pinterest">Pinterest</option>
-                      <option value="planner-referral">Planner or Venue Referral</option>
-                      <option value="word-of-mouth">Word of Mouth / Friend</option>
-                      <option value="google">Google Search</option>
-                      <option value="weddingwire-theknot">WeddingWire / The Knot</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </div>
-                </div>
-
-                {submitError && (
-                  <p className="font-body text-xs text-red-700 bg-red-50 border border-red-100 px-4 py-3" role="alert">
-                    {submitError}
-                  </p>
-                )}
-
-                <div className="flex justify-between items-center mt-4">
-                  <button type="button" onClick={prevStep} className="font-body text-xs uppercase tracking-widest text-ink/50 hover:text-ink transition-colors flex items-center gap-2">
-                    <span>←</span> Back
-                  </button>
-                  <Magnetic>
-                    <button 
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors flex items-center gap-3 rounded-full shadow-lg disabled:opacity-60 disabled:cursor-wait"
-                    >
-                      {isSubmitting ? "Submitting..." : "Submit Consultation Request"} <span className="text-sm">↗</span>
-                    </button>
-                  </Magnetic>
-                </div>
-                <p className="font-body text-[9px] text-ink/50 text-right mt-[-10px]">
-                  Your details remain strictly confidential with Irene and our team.
-                </p>
-
-              </form>
-            </div>
+            </form>
           )}
 
         </div>
