@@ -185,6 +185,8 @@
 .empty button { margin-top: 1rem; }
 .cardBadges { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .cardBadges span { border-radius: 4px; background: #eee7dc; padding: 0.25rem 0.45rem; color: #554739; font-size: 0.7rem; }
+.cardBadges span.duplicateBadge { background: #f7e8c9; color: #7a5a12; font-weight: 600; }
+.duplicateNotice { margin: 1rem 0; border: 1px solid #e3cf9e; background: #fdf6e0; border-radius: 4px; padding: 0.8rem 1rem; color: #6b5518; font-size: 0.78rem; line-height: 1.6; }
 .cardMeta { color: #6f675d; font-size: 0.7rem; line-height: 1.4; }
 .cardSource { color: #795f32; font-size: 0.7rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .detailSource { display: block; color: #795f32; font-size: 0.78rem; font-weight: 600; margin: 0.15rem 0; overflow-wrap: anywhere; }
@@ -240,6 +242,7 @@
 .consultationBlock h3 { margin: 0 0 8px; font-size: .9rem; }
 .consultationBlock p { margin: 0 0 8px; font-size: .9rem; line-height: 1.5; }
 .consultationBlock small { display: block; color: #786f64; font-size: .75rem; line-height: 1.5; }
+.consultationBlock .outcomePrompt { margin: 10px 0 0; border-top: 1px solid #e2d8cc; padding-top: 10px; color: #8c4935; font-size: .82rem; font-weight: 600; }
 
 .salesBlock { display: grid; gap: 0.6rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e4ddd2; }
 .salesBlock h3 { font-family: var(--font-bodoni); font-size: 1.05rem; font-weight: 600; }

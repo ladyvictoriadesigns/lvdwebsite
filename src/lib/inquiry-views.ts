@@ -27,6 +27,30 @@ export function viewState(lead: AdminLead): ViewState {
   if (!lead.tracking_started_at) return "unavailable";
   return Date.parse(lead.created_at) < Date.parse(lead.tracking_started_at) ? "unknown" : "unviewed";
 }
+/**
+ * Inquiries that look like a second submission from the same person: another
+ * inquiry with the same email, or the same full name. Display only — the
+ * studio decides what to do with the pair; nothing is merged or blocked.
+ */
+export function duplicateLeadIds(leads: AdminLead[]): Set<string> {
+  const groups = new Map<string, Set<string>>();
+  const add = (key: string | null, id: string) => {
+    if (!key) return;
+    const group = groups.get(key) || new Set<string>();
+    group.add(id);
+    groups.set(key, group);
+  };
+  for (const lead of leads) {
+    add(lead.email ? `email:${lead.email.trim().toLowerCase()}` : null, lead.id);
+    add(lead.name ? `name:${lead.name.trim().toLowerCase().replace(/\s+/g, " ")}` : null, lead.id);
+  }
+  const duplicates = new Set<string>();
+  for (const group of groups.values()) {
+    if (group.size > 1) group.forEach((id) => duplicates.add(id));
+  }
+  return duplicates;
+}
+
 export function lastActivityAt(lead: AdminLead): string {
   return [lead.created_at, lead.updated_at, ...(lead.activity || []).map((item) => item.created_at), ...lead.notes.map((note) => note.created_at)]
     .reduce((latest, value) => Date.parse(value) > Date.parse(latest) ? value : latest, lead.created_at);

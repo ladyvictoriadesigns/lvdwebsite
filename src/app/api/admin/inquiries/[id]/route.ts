@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { canSeeInquiries, getAdminUser } from "@/lib/admin-auth";
-import { applyLeadActivity, applySalesUpdate, deleteLead, getCapiLead, logCapiEvent, markLeadUnread } from "@/lib/admin-data";
+import { applyLeadActivity, applySalesUpdate, deleteLead, getCapiLead, getLatestLeadNote, logCapiEvent, markLeadUnread } from "@/lib/admin-data";
 import { CAPI_EVENTS, capiEvent, sendCapiEvent, type CapiTrigger } from "@/lib/meta-ads";
 import { LOST_REASONS, SALES_ACTIONS, type SalesAction } from "@/lib/sales-stage";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/admin-types";
@@ -72,6 +72,14 @@ export async function POST(request: Request, context: RouteContext) {
     const body = typeof payload.body === "string" ? payload.body.trim() : "";
     if (!body) return NextResponse.json({ error: "Write a note first." }, { status: 400 });
     if (body.length > 4000) return NextResponse.json({ error: "That note is a little too long." }, { status: 400 });
+    // A save that stalls can be retried by the browser or the planner; if the
+    // identical note from the same person just landed, hand that one back
+    // instead of storing the note twice.
+    const latest = await getLatestLeadNote(id).catch(() => null);
+    if (latest && latest.body === body && latest.author_name === user.name
+      && Date.now() - Date.parse(latest.created_at) < 120_000) {
+      return NextResponse.json({ note: latest, activity: null, duplicate: true });
+    }
     return NextResponse.json(await applyLeadActivity(id, user, "note_added", body));
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not save that note." }, { status: 400 });
