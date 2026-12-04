@@ -10,6 +10,7 @@ import { media } from "@/lib/media-slots";
 import { INQUIRY_INVESTMENTS } from "@/data/inquiry-investments";
 import { submitLead } from "@/lib/lead-submit";
 import EmailField from "@/components/EmailField";
+import { isValidEmailFormat } from "@/lib/email-validation";
 import { trackMetaFormEvent } from "@/lib/meta-pixel";
 import { useLeadDraft } from "@/lib/use-lead-draft";
 
@@ -308,6 +309,9 @@ export default function ReservePage() {
   };
 
   const isIntimateGuestCount = formData.guestCount === "Under 50 Guests";
+  // Step 1 opens with the full contact block (all three required), so it
+  // gates Continue on all three being usable.
+  const contactComplete = formData.name.trim().length > 0 && isValidEmailFormat(formData.email) && formData.phone.trim().length > 0;
 
   const scrollPortfolio = (direction: -1 | 1) => {
     const rail = portfolioRailRef.current;
@@ -724,7 +728,57 @@ export default function ReservePage() {
             <div className="step-content">
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">01</span>
-                <h2 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">What are we celebrating?</h2>
+                <h2 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Let&rsquo;s start with you</h2>
+                <p className="font-body text-sm text-ink/70">Your name and the best way to reach you, first. If you step away partway through, we will still be able to follow up.</p>
+              </div>
+
+              {/* Contact block first, before any event details (Irene's design
+                  direction, Dec 3, 2026, modeled on the Wedded Events inquiry
+                  form): name, email, and phone, all required. The partial
+                  autosave writes all three onto the partial record as they are
+                  typed, so any later drop-off is fully contactable. Step 5
+                  then only reviews and confirms these details. */}
+              <div className="flex flex-col gap-8 mb-14">
+                <div className="flex flex-col gap-2 relative group">
+                  <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
+                    Your Name(s) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Nicole & Alexander"
+                    value={formData.name}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                    className="w-full bg-transparent border-b border-ink/20 pb-3 font-display text-xl text-ink outline-none focus:border-gold transition-colors"
+                    autoComplete="name"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                  <EmailField
+                    label="Email Address"
+                    required
+                    value={formData.email}
+                    onChange={(email) => setFormData((prev) => ({ ...prev, email }))}
+                  />
+                  <div className="flex flex-col gap-2 relative group">
+                    <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
+                      Phone Number *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={formData.phone}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                      className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
+                      placeholder="(202) 555-0123"
+                      autoComplete="tel"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mb-10">
+                <h3 className="font-display text-3xl sm:text-4xl text-ink mb-3 leading-tight">What are we celebrating?</h3>
                 <p className="font-body text-sm text-ink/70">Choose the closest fit for your event.</p>
               </div>
 
@@ -759,23 +813,11 @@ export default function ReservePage() {
                 ))}
               </div>
 
-              {/* Early email: asked up front so an unfinished inquiry can still be
-                  followed up. The autosave carries it onto the partial record as
-                  they go; step 5 confirms the same address. */}
-              <div className="mb-12 max-w-[440px]">
-                <EmailField
-                  label="Email Address"
-                  hint="So we can save your progress and send your proposal. We will never share it."
-                  value={formData.email}
-                  onChange={(email) => setFormData((prev) => ({ ...prev, email }))}
-                />
-              </div>
-
               <div className="flex justify-end">
                 <Magnetic>
                   <button 
                     onClick={nextStep}
-                    disabled={!formData.celebrationType}
+                    disabled={!contactComplete || !formData.celebrationType}
                     className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors disabled:opacity-50 disabled:hover:bg-ink disabled:hover:text-ivory flex items-center gap-3 rounded-full cursor-pointer"
                   >
                     Continue <span className="text-sm">→</span>
@@ -1119,7 +1161,7 @@ export default function ReservePage() {
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">05</span>
                 <h2 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Where should we send your proposal?</h2>
-                <p className="font-body text-sm text-ink/70">Irene will review your vision and follow up directly.</p>
+                <p className="font-body text-sm text-ink/70">One last look at your details. This is where Irene will reach you.</p>
               </div>
 
               <form onSubmit={submitForm} className="flex flex-col gap-8 mb-12">
@@ -1149,10 +1191,11 @@ export default function ReservePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                   <div className="flex flex-col gap-2 relative group">
                     <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                      Phone Number (Optional)
+                      Phone Number *
                     </label>
                     <input 
                       type="tel" 
+                      required
                       value={formData.phone}
                       onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
                       className="w-full bg-transparent border-b border-ink/20 pb-3 font-body text-lg text-ink outline-none focus:border-gold transition-colors placeholder:text-ink/20"
