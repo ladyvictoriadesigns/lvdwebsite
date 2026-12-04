@@ -543,71 +543,15 @@ export default function InquirePage() {
             </div>
           )}
 
-          {/* STEP 5: Vision & Dynamic Investment, then submit */}
+          {/* STEP 5: Budget (required), then vision and photos (optional), then submit */}
           {step === 5 && (
             <form className="step-content" onSubmit={submitForm}>
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">05</span>
-                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">What do you want the room to remember?</h1>
-                <p className="font-body text-sm text-ink/70">A few words are enough. We will develop the details together.</p>
+                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Last step: your budget and vision</h1>
               </div>
 
               <div className="flex flex-col gap-10 mb-12">
-                
-                {/* Vision Textarea */}
-                <div className="flex flex-col gap-2 relative group">
-                  <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                    The feeling, colors, or details (Optional)
-                  </label>
-                  <textarea 
-                    rows={3}
-                    value={formData.vision}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, vision: e.target.value }))}
-                    className="w-full bg-ink/5 border border-ink/10 p-4 font-body text-base text-ink outline-none focus:border-gold focus:bg-transparent transition-colors placeholder:text-ink/30 resize-none rounded-sm"
-                    placeholder="Candlelit, sculptural, romantic, filled with movement..."
-                  />
-                </div>
-
-                {/* File Upload / Inspiration Images */}
-                <div className="flex flex-col gap-3">
-                  <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold">
-                    Inspiration Images (Optional)
-                  </label>
-                  <label className="border border-ink/20 hover:border-gold hover:text-gold transition-all rounded-full px-6 py-2.5 flex items-center justify-center gap-2 cursor-pointer bg-transparent max-w-max text-ink/60 group">
-                    <span className="text-xl font-light leading-none group-hover:scale-110 transition-transform mb-0.5">+</span>
-                    <span className="font-body text-[10px] uppercase tracking-[0.2em] font-semibold">Upload Photos</span>
-                    <input 
-                      type="file" 
-                      multiple 
-                      accept="image/*, image/heic"
-                      className="hidden"
-                      onChange={(e) => {
-                        if (e.target.files) {
-                          const newFiles = Array.from(e.target.files);
-                          setAttachments(prev => [...prev, ...newFiles].slice(0, 5)); // Limit to 5
-                        }
-                      }}
-                    />
-                  </label>
-                  
-                  {attachments.length > 0 && (
-                    <div className="flex flex-col gap-2 mt-2">
-                      {attachments.map((file, i) => (
-                        <div key={i} className="flex items-center justify-between bg-ink text-ivory px-4 py-2 rounded-sm text-xs font-body">
-                          <span className="truncate max-w-[200px]">{file.name}</span>
-                          <button 
-                            type="button" 
-                            onClick={() => setAttachments(prev => prev.filter((_, idx) => idx !== i))}
-                            className="text-ivory/60 hover:text-ivory uppercase tracking-widest text-[9px]"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
                 {/* Investment Budget Selector (Dynamic based on Guest Count) */}
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -661,6 +605,63 @@ export default function InquirePage() {
                     ))}
                   </div>
                 </div>
+
+                {/* Vision Textarea (optional, after the required budget) */}
+                <div className="flex flex-col gap-2 relative group">
+                  <h2 className="font-display text-2xl sm:text-[1.7rem] text-ink leading-snug">What do you want the room to remember?</h2>
+                  <p className="font-body text-sm text-ink/65 mb-2">A few words are enough. We will develop the details together.</p>
+                  <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
+                    The feeling, colors, or details (Optional)
+                  </label>
+                  <textarea 
+                    rows={3}
+                    value={formData.vision}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, vision: e.target.value }))}
+                    className="w-full bg-ink/5 border border-ink/10 p-4 font-body text-base text-ink outline-none focus:border-gold focus:bg-transparent transition-colors placeholder:text-ink/30 resize-none rounded-sm"
+                    placeholder="Candlelit, sculptural, romantic, filled with movement..."
+                  />
+                </div>
+
+                {/* File Upload / Inspiration Images */}
+                <div className="flex flex-col gap-3">
+                  <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold">
+                    Inspiration Images (Optional)
+                  </label>
+                  <label className="border border-ink/20 hover:border-gold hover:text-gold transition-all rounded-full px-6 py-2.5 flex items-center justify-center gap-2 cursor-pointer bg-transparent max-w-max text-ink/60 group">
+                    <span className="text-xl font-light leading-none group-hover:scale-110 transition-transform mb-0.5">+</span>
+                    <span className="font-body text-[10px] uppercase tracking-[0.2em] font-semibold">Upload Photos</span>
+                    <input 
+                      type="file" 
+                      multiple 
+                      accept="image/*, image/heic"
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files) {
+                          const newFiles = Array.from(e.target.files);
+                          setAttachments(prev => [...prev, ...newFiles].slice(0, 5)); // Limit to 5
+                        }
+                      }}
+                    />
+                  </label>
+                  
+                  {attachments.length > 0 && (
+                    <div className="flex flex-col gap-2 mt-2">
+                      {attachments.map((file, i) => (
+                        <div key={i} className="flex items-center justify-between bg-ink text-ivory px-4 py-2 rounded-sm text-xs font-body">
+                          <span className="truncate max-w-[200px]">{file.name}</span>
+                          <button 
+                            type="button" 
+                            onClick={() => setAttachments(prev => prev.filter((_, idx) => idx !== i))}
+                            className="text-ivory/60 hover:text-ivory uppercase tracking-widest text-[9px]"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
 
               </div>
 
