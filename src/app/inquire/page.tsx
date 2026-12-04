@@ -672,21 +672,21 @@ export default function InquirePage() {
                 </p>
               )}
 
-              <div className="flex justify-between items-center mt-4">
-                <button type="button" onClick={prevStep} className="font-body text-xs uppercase tracking-widest text-ink/50 hover:text-ink transition-colors flex items-center gap-2">
+              <div className="flex justify-between items-center gap-4 mt-4">
+                <button type="button" onClick={prevStep} className="shrink-0 font-body text-xs uppercase tracking-widest text-ink/50 hover:text-ink transition-colors flex items-center gap-2">
                   <span>←</span> Back
                 </button>
                 <Magnetic>
                   <button 
                     type="submit"
                     disabled={isSubmitting || !formData.investment}
-                    className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.2em] px-6 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors flex items-center gap-3 rounded-full shadow-lg disabled:opacity-60 disabled:cursor-wait"
+                    className="bg-ink text-ivory font-body text-[10px] uppercase tracking-[0.15em] sm:tracking-[0.2em] px-5 py-3 sm:px-10 sm:py-4 hover:bg-gold hover:text-ink transition-colors flex items-center gap-3 rounded-full shadow-lg text-left disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? "Submitting..." : "Submit Consultation Request"} <span className="text-sm">↗</span>
                   </button>
                 </Magnetic>
               </div>
-              <p className="font-body text-[9px] text-ink/50 text-right mt-[-10px]">
+              <p className="font-body text-[9px] text-ink/50 text-right mt-4">
                 Your details remain strictly confidential with Irene and our team.
               </p>
 
