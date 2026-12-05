@@ -140,7 +140,7 @@ export default function ServicesPage() {
     <main ref={containerRef} className="w-full bg-ivory text-ink flex flex-col relative">
       
       {/* HERO SECTION */}
-      <section className="w-full min-h-[55vh] md:min-h-[70vh] flex flex-col justify-center items-center text-center px-6 md:px-12 py-20 md:py-48 border-b border-ink/20">
+      <section className="w-full min-h-[55vh] md:min-h-[70vh] laptop:min-h-0 flex flex-col justify-center items-center text-center px-6 md:px-12 py-20 md:py-48 laptop:py-24 border-b border-ink/20">
         <div className="text-xs uppercase tracking-[0.2em] text-gold mb-6 font-body">SERVICES &amp; CAPABILITIES</div>
         <h1 className="font-display text-[clamp(2.5rem,6vw,6.5rem)] text-ink max-w-5xl mx-auto leading-tight mb-8">
           Architects of the <span className="italic text-gold">Extraordinary</span>
@@ -165,7 +165,7 @@ export default function ServicesPage() {
       </section>
 
       {/* TYPOGRAPHY INTRO BLOCK */}
-      <section className="w-full px-6 md:px-12 py-20 md:py-32 flex flex-col items-center justify-center text-center bg-ivory intro-text-block">
+      <section className="w-full px-6 md:px-12 py-20 md:py-32 laptop:py-20 flex flex-col items-center justify-center text-center bg-ivory intro-text-block">
         <h2 className="font-display text-[clamp(2.5rem,4vw,4.5rem)] text-ink max-w-5xl mx-auto leading-tight mb-8 md:mb-12">
           Design + Décor + Details.<br/>
           <span className="italic text-gold">And everything in between, flawlessly delivered.</span>
@@ -238,7 +238,7 @@ export default function ServicesPage() {
       </section>
 
       {/* NEW SECTION: WHAT WE DESIGN FOR */}
-      <section className="w-full bg-ivory py-20 md:py-32 px-6 md:px-12 border-b border-ink/20 design-for-container">
+      <section className="w-full bg-ivory py-20 md:py-32 laptop:py-20 px-6 md:px-12 border-b border-ink/20 design-for-container">
         <div className="max-w-[1440px] mx-auto">
           <div className="font-body text-[10px] uppercase tracking-[0.2em] text-gold mb-10 md:mb-16 text-center">
             WHAT WE DESIGN FOR

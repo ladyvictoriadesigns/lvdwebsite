@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Laptop screens: normal width but short. Big section padding is trimmed here so
+   headings are not floating in half a screen of blank space (Irene, Dec 4 2026).
+   Taller screens keep the original spacing. */
+@custom-variant laptop (@media (min-width: 768px) and (max-height: 900px));
+
 @theme {
   --color-ink: #14120F;
   --color-ivory: #F7F4EE;

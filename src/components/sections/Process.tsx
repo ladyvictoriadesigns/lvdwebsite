@@ -33,7 +33,7 @@ export default function Process() {
   const [activeTab, setActiveTab] = useState(0);
 
   return (
-    <section className="w-full bg-ivory py-32 md:py-48 px-6 md:px-12 border-t border-gold/20 relative">
+    <section className="w-full bg-ivory py-32 md:py-48 laptop:py-24 px-6 md:px-12 border-t border-gold/20 relative">
       <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row gap-16 md:gap-24 relative z-10">
         
         {/* Left: Tabs */}

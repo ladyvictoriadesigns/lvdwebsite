@@ -16,7 +16,7 @@ export default function PackagesPage() {
     <main className="w-full bg-ivory text-ink flex flex-col relative">
 
       {/* HERO */}
-      <section className="w-full min-h-[45vh] md:min-h-[60vh] flex flex-col justify-center items-center text-center px-6 md:px-12 py-20 md:py-40 border-b border-ink/20">
+      <section className="w-full min-h-[45vh] md:min-h-[60vh] laptop:min-h-0 flex flex-col justify-center items-center text-center px-6 md:px-12 py-20 md:py-40 laptop:py-24 border-b border-ink/20">
         <div className="text-xs uppercase tracking-[0.2em] text-gold mb-6 font-body">PLANNING PACKAGES</div>
         <h1 className="font-display text-[clamp(2.5rem,6vw,6.5rem)] text-ink max-w-5xl mx-auto leading-tight mb-8">
           Choose how much you <span className="italic text-gold">carry</span>

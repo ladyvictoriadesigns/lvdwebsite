@@ -16,7 +16,6 @@ export default function Home() {
     <main className="w-full min-h-screen overflow-x-hidden block">
 
       <CollapsingHero />
-      <ShopSign />
       <MasterpieceStatement />
       <SignatureWork />
       <CurtsyStatement />
@@ -24,6 +23,8 @@ export default function Home() {
       {/* Credibility and SweepingCurtsy are parked for possible reuse. */}
       <ParallaxDivider />
       <Services />
+      {/* Shop sign sits after Investments (TJ, Dec 4 2026); it was directly under the hero. */}
+      <ShopSign />
       <Testimonials />
       <Resources />
       <Contact />
