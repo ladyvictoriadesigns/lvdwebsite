@@ -482,7 +482,7 @@ export default function ConsultationClient() {
                     value={formData.vision}
                     onChange={(e) => setFormData((prev) => ({ ...prev, vision: e.target.value }))}
                     className="w-full bg-ink/5 border border-ink/10 p-3.5 font-body text-sm sm:text-base text-ink outline-none focus:border-gold focus:bg-transparent transition-colors placeholder:text-ink/30 resize-none rounded-sm"
-                    placeholder="Candlelit, sculptural, romantic, filled with movement..."
+                    placeholder="Candlelit, sculptural, romantic, filled with movement... Have a Pinterest board? Paste the link here."
                   />
                 </div>
 
