@@ -190,14 +190,14 @@ export default function QuizClient() {
     if (score <= 90) {
       return {
         range: "$20,000 – $34,000",
-        tier: "Bespoke Collection",
+        tier: "Elevated Collection",
         badge: "TIER TWO",
         message: "Your celebration calls for custom floral artistry. Expect lush arrangements, curated specialty rentals, and an elevated atmosphere tailored to your aesthetic.",
       };
     }
     return {
       range: "Starting at $55,000",
-      tier: "Couture Collection",
+      tier: "Architectural Collection",
       badge: "TIER ONE",
       message: "An uncompromising, fully immersive transformation. Irene and our lead production team will orchestrate bespoke installations, custom lighting, staging, and comprehensive day-of execution.",
     };
