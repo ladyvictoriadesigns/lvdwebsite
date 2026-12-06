@@ -91,17 +91,22 @@ export default function ConsultationClient() {
     try {
       const uploadedUrls: string[] = [];
       
+      // A failed photo must never block the inquiry itself: keep whichever
+      // uploads succeed and submit anyway.
       if (attachments.length > 0) {
         for (const file of attachments) {
-          const form = new FormData();
-          form.append("file", file);
-          const uploadRes = await fetch("/api/leads/upload", {
-            method: "POST",
-            body: form,
-          });
-          const uploadData = await uploadRes.json();
-          if (!uploadRes.ok) throw new Error(uploadData.error || "Failed to upload image.");
-          if (uploadData.url) uploadedUrls.push(uploadData.url);
+          try {
+            const form = new FormData();
+            form.append("file", file);
+            const uploadRes = await fetch("/api/leads/upload", {
+              method: "POST",
+              body: form,
+            });
+            const uploadData = await uploadRes.json().catch(() => ({}));
+            if (uploadRes.ok && uploadData.url) uploadedUrls.push(uploadData.url);
+          } catch {
+            // Skip this photo and continue with the submission.
+          }
         }
       }
 

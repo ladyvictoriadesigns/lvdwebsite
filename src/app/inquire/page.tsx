@@ -152,18 +152,23 @@ export default function InquirePage() {
     try {
       const uploadedUrls: string[] = [];
       
-      // Upload images in parallel
+      // Upload images in parallel. A failed photo must never block the
+      // inquiry itself: keep whichever uploads succeed and submit anyway.
       if (attachments.length > 0) {
         const uploadPromises = attachments.map(async (file) => {
-          const form = new FormData();
-          form.append("file", file);
-          const uploadRes = await fetch("/api/leads/upload", {
-            method: "POST",
-            body: form,
-          });
-          const uploadData = await uploadRes.json();
-          if (!uploadRes.ok) throw new Error(uploadData.error || "Failed to upload image.");
-          return uploadData.url;
+          try {
+            const form = new FormData();
+            form.append("file", file);
+            const uploadRes = await fetch("/api/leads/upload", {
+              method: "POST",
+              body: form,
+            });
+            const uploadData = await uploadRes.json().catch(() => ({}));
+            if (!uploadRes.ok) return null;
+            return typeof uploadData.url === "string" ? uploadData.url : null;
+          } catch {
+            return null;
+          }
         });
 
         const urls = await Promise.all(uploadPromises);

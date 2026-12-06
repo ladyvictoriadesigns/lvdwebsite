@@ -12,8 +12,23 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/webp",
   "image/avif",
   "image/heic",
+  "image/heif",
   "image/gif",
 ]);
+
+// Some phones/browsers attach photos with a missing or generic MIME type.
+// When that happens, fall back to the file extension so a genuine photo is
+// not rejected over its label.
+const EXTENSION_MIME_TYPES: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".heic": "image/heic",
+  ".heif": "image/heif",
+  ".gif": "image/gif",
+};
 
 export async function POST(request: Request) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -35,7 +50,9 @@ export async function POST(request: Request) {
       return Response.json({ error: "Image must be smaller than 15MB." }, { status: 400 });
     }
 
-    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    const extensionMime = EXTENSION_MIME_TYPES[path.extname(file.name).toLowerCase()];
+    const effectiveType = ALLOWED_MIME_TYPES.has(file.type) ? file.type : extensionMime;
+    if (!effectiveType) {
       return Response.json({ error: "Only JPG, PNG, WebP, AVIF, HEIC, or GIF images are allowed." }, { status: 400 });
     }
 
@@ -62,7 +79,7 @@ export async function POST(request: Request) {
       headers: {
         apikey: serviceRoleKey,
         Authorization: `Bearer ${serviceRoleKey}`,
-        "Content-Type": file.type,
+        "Content-Type": effectiveType,
         "x-upsert": "false"
       },
       body: arrayBuffer,
