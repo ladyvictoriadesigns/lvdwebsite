@@ -182,7 +182,7 @@ export default function QuizClient() {
     if (score <= 45) {
       return {
         range: "$12,000 – $19,000",
-        tier: "Elegant",
+        tier: "Signature Collection",
         badge: "TIER THREE",
         message: "Your vision is beautifully focused. With cohesive florals and thoughtful details, Irene and our design team will bring your celebration to life with elegance and intention.",
       };
@@ -190,15 +190,15 @@ export default function QuizClient() {
     if (score <= 90) {
       return {
         range: "$20,000 – $34,000",
-        tier: "Design + Florals",
+        tier: "Bespoke Collection",
         badge: "TIER TWO",
         message: "Your celebration calls for custom floral artistry. Expect lush arrangements, curated specialty rentals, and an elevated atmosphere tailored to your aesthetic.",
       };
     }
     return {
       range: "Starting at $55,000",
-      tier: "The Full Production",
-      badge: "TIER ONE · SIGNATURE",
+      tier: "Editorial Collection",
+      badge: "TIER ONE",
       message: "An uncompromising, fully immersive transformation. Irene and our lead production team will orchestrate bespoke installations, custom lighting, staging, and comprehensive day-of execution.",
     };
   };

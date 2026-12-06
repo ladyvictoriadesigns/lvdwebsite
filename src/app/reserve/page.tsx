@@ -659,7 +659,7 @@ export default function ReservePage() {
               Floral &amp; production investment
             </h2>
             <p className="mt-4 max-w-2xl font-body text-sm leading-relaxed text-ink/70">
-              Our Elegant collection begins at $12,000. These ranges are starting
+              Our Signature Collection begins at $12,000. These ranges are starting
               points; your proposal is tailored to your venue, guest count, and design scope.
             </p>
             <dl className="mt-7 grid gap-4 sm:grid-cols-2">

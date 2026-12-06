@@ -25,7 +25,7 @@ export const PLANNING_PACKAGE_LABELS: Record<PlanningPackageId, string> = {
 };
 
 export const DESIGN_TIER_LABELS: Record<DesignTierId, string> = {
-  essentials: "Elegant",
+  essentials: "Signature Collection",
   "design-florals": "Design + Florals",
   production: "Full Production",
 };
