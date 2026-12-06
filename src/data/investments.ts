@@ -27,7 +27,7 @@ export const INVESTMENT_TIERS: InvestmentTierData[] = [
     tierNumber: "01",
     tierLabel: "TIER ONE",
     isSignature: true,
-    name: "Editorial Collection",
+    name: "Couture Collection",
     price: "Starting at $55,000",
     tagline: "Walk in. Fall in love. Remember forever.",
     desc: "For couples who want a breathtaking, fully immersive wedding environment. Irene and our lead production team take complete ownership of your spatial story—unifying design, florals, custom fabrication, and seamless day-of execution.",
@@ -60,7 +60,7 @@ export const INVESTMENT_TIERS: InvestmentTierData[] = [
       },
     ],
     subtext: "* Final pricing is customized based on guest count, venue scale, and bespoke production elements.",
-    inquireQuery: "Editorial Collection ($55k+)",
+    inquireQuery: "Couture Collection ($55k+)",
   },
   {
     id: "design-florals",

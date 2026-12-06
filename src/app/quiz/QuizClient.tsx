@@ -197,7 +197,7 @@ export default function QuizClient() {
     }
     return {
       range: "Starting at $55,000",
-      tier: "Editorial Collection",
+      tier: "Couture Collection",
       badge: "TIER ONE",
       message: "An uncompromising, fully immersive transformation. Irene and our lead production team will orchestrate bespoke installations, custom lighting, staging, and comprehensive day-of execution.",
     };

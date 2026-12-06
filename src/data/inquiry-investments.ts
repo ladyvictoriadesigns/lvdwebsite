@@ -25,7 +25,7 @@ export const INQUIRY_INVESTMENTS = [
   {
     id: "production",
     tier: "$55,000+",
-    label: "Editorial Collection",
+    label: "Couture Collection",
     sub: "For highly customized celebrations and transformative room designs",
     summary: "For highly customized celebrations and transformative room designs.",
   },
