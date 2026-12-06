@@ -518,7 +518,7 @@ export default function InquirePage() {
             <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (formData.investment) setReviewing(true); }}>
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">04</span>
-                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Last step: your budget and vision</h1>
+                <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Let&rsquo;s Talk About Your Vision &amp; Investment</h1>
               </div>
 
               <div className="flex flex-col gap-10 mb-12">
@@ -526,7 +526,7 @@ export default function InquirePage() {
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 id="inquiry-budget-question" className="font-display text-2xl sm:text-[1.7rem] text-ink leading-snug">
-                      What would you like to invest in florals and decor?
+                      Which design experience best aligns with your celebration?
                     </h2>
                     {isIntimateGuestCount && (
                       <span className="font-body text-[9px] uppercase tracking-widest text-gold font-semibold bg-gold/10 px-2.5 py-0.5 rounded-full">
@@ -536,7 +536,11 @@ export default function InquirePage() {
                   </div>
 
                   <p className="font-body text-sm text-ink/65">
-                    Separate from your venue, catering, photography and attire.
+                    Our floral and event design collections begin at $12,000 and include design, florals, rentals, lighting, draping, stage and dancefloor wraps, and styling. Select the option that best reflects the overall experience you would like to create.
+                  </p>
+
+                  <p className="font-body text-sm text-ink/65">
+                    Venue, catering, photography, entertainment, and attire are separate investments.
                   </p>
 
                   <div className="flex flex-col gap-2.5" role="group" aria-labelledby="inquiry-budget-question">
@@ -560,11 +564,12 @@ export default function InquirePage() {
                         }`}
                       >
                         <div>
+                          {(item as { popular?: boolean }).popular && (<span className="inline-block font-body text-[9px] uppercase tracking-[0.18em] font-bold text-gold border border-gold/60 rounded-full px-2.5 py-0.5 mb-1.5">Most Popular</span>)}
                           <div className="flex flex-wrap items-baseline gap-x-2">
                             <span className={`font-display text-lg ${formData.investment === item.tier ? 'text-gold' : 'text-ink font-semibold'}`}>
                               {item.tier}
                             </span>
-                            <span className="font-body text-xs opacity-80">for florals &amp; decor</span>
+                            <span className="font-body text-xs opacity-80">for the complete design</span>
                           </div>
                           <p className={`font-body text-[11px] mt-0.5 ${formData.investment === item.tier ? 'text-ivory/70' : 'text-ink/55'}`}>
                             <span className="font-semibold">{item.label}</span> · {item.sub}
@@ -578,17 +583,17 @@ export default function InquirePage() {
 
                 {/* Vision Textarea (optional, after the required budget) */}
                 <div className="flex flex-col gap-2 relative group">
-                  <h2 className="font-display text-2xl sm:text-[1.7rem] text-ink leading-snug">What do you want the room to remember?</h2>
-                  <p className="font-body text-sm text-ink/65 mb-2">A few words are enough. We will develop the details together.</p>
+                  <h2 className="font-display text-2xl sm:text-[1.7rem] text-ink leading-snug">How do you want guests to describe your celebration?</h2>
+                  <p className="font-body text-sm text-ink/65 mb-2">A few words are all we need. We will develop the details together.</p>
                   <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                    The feeling, colors, or details (Optional)
+                    Your Vision (Optional)
                   </label>
                   <textarea 
                     rows={3}
                     value={formData.vision}
                     onChange={(e) => setFormData((prev) => ({ ...prev, vision: e.target.value }))}
                     className="w-full bg-ink/5 border border-ink/10 p-4 font-body text-base text-ink outline-none focus:border-gold focus:bg-transparent transition-colors placeholder:text-ink/30 resize-none rounded-sm"
-                    placeholder="Candlelit, sculptural, romantic, filled with movement... Have a Pinterest board? Paste the link here."
+                    placeholder="Romantic and candlelit. Editorial and fashion-forward. Garden-inspired. Modern and sculptural. Timeless and elegant. Share a Pinterest board link if you have one."
                   />
                 </div>
 
@@ -597,6 +602,7 @@ export default function InquirePage() {
                   <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold">
                     Inspiration Images (Optional)
                   </label>
+                  <p className="font-body text-xs text-ink/55 -mt-1">Upload photos, Pinterest screenshots, mood boards, or inspiration links.</p>
                   <label className="border border-ink/20 hover:border-gold hover:text-gold transition-all rounded-full px-6 py-2.5 flex items-center justify-center gap-2 cursor-pointer bg-transparent max-w-max text-ink/60 group">
                     <span className="text-xl font-light leading-none group-hover:scale-110 transition-transform mb-0.5">+</span>
                     <span className="font-body text-[10px] uppercase tracking-[0.2em] font-semibold">Upload Photos</span>

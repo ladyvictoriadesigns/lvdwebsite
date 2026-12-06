@@ -464,10 +464,10 @@ export default function ConsultationClient() {
               <div className="mb-8 sm:mb-10">
                 <span className="text-gold font-display text-lg mb-2 block">04</span>
                 <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-ink mb-3 leading-tight">
-                  What do you want the room to remember?
+                  How do you want guests to describe your celebration?
                 </h2>
                 <p className="font-body text-xs sm:text-sm text-ink/70">
-                  A few words are enough. We will shape the design details together.
+                  A few words are all we need. We will develop the details together.
                 </p>
               </div>
 
@@ -475,14 +475,14 @@ export default function ConsultationClient() {
                 {/* Vision Textarea */}
                 <div className="flex flex-col gap-1.5 relative group">
                   <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 group-focus-within:text-gold transition-colors font-semibold">
-                    The feeling, colors, or details (Optional)
+                    Your Vision (Optional)
                   </label>
                   <textarea
                     rows={3}
                     value={formData.vision}
                     onChange={(e) => setFormData((prev) => ({ ...prev, vision: e.target.value }))}
                     className="w-full bg-ink/5 border border-ink/10 p-3.5 font-body text-sm sm:text-base text-ink outline-none focus:border-gold focus:bg-transparent transition-colors placeholder:text-ink/30 resize-none rounded-sm"
-                    placeholder="Candlelit, sculptural, romantic, filled with movement... Have a Pinterest board? Paste the link here."
+                    placeholder="Romantic and candlelit. Editorial and fashion-forward. Garden-inspired. Modern and sculptural. Timeless and elegant. Share a Pinterest board link if you have one."
                   />
                 </div>
 
@@ -491,6 +491,7 @@ export default function ConsultationClient() {
                   <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold">
                     Inspiration Images (Optional)
                   </label>
+                  <p className="font-body text-xs text-ink/55 -mt-1">Upload photos, Pinterest screenshots, mood boards, or inspiration links.</p>
                   <label className="border border-ink/20 hover:border-gold hover:text-gold transition-all rounded-full px-6 py-2.5 flex items-center justify-center gap-2 cursor-pointer bg-transparent max-w-max text-ink/60 group">
                     <span className="text-xl font-light leading-none group-hover:scale-110 transition-transform mb-0.5">+</span>
                     <span className="font-body text-[10px] uppercase tracking-[0.2em] font-semibold">Upload Photos</span>
@@ -530,7 +531,7 @@ export default function ConsultationClient() {
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between">
                     <label className="font-body text-[10px] uppercase tracking-[0.2em] text-ink/50 font-semibold">
-                      Anticipated Floral &amp; Production Investment *
+                      Anticipated Design Investment *
                     </label>
                     {isIntimateGuestCount && (
                       <span className="font-body text-[9px] uppercase tracking-widest text-gold font-semibold bg-gold/10 px-2.5 py-0.5 rounded-full">
@@ -572,6 +573,7 @@ export default function ConsultationClient() {
                         }`}
                       >
                         <div>
+                          {(item as { popular?: boolean }).popular && (<span className="inline-block font-body text-[9px] uppercase tracking-[0.18em] font-bold text-gold border border-gold/60 rounded-full px-2.5 py-0.5 mb-1.5">Most Popular</span>)}
                           <div className="flex items-center gap-2">
                             <span
                               className={`font-display text-base sm:text-lg ${
