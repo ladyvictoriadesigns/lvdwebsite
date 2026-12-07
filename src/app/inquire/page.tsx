@@ -10,7 +10,9 @@ import { INQUIRY_INVESTMENTS } from "@/data/inquiry-investments";
 import { submitLead } from "@/lib/lead-submit";
 import { useLeadDraft } from "@/lib/use-lead-draft";
 import { looksLikeEmail, suggestEmail } from "@/lib/email-typo";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { trackMetaFormEvent } from "@/lib/meta-pixel";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 
 type FormData = {
   celebrationType: string;
@@ -57,10 +59,19 @@ function readableDate(value: string) {
   return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
+// Funnel step names for Meta (FormStep). This form asks contact details first.
+const FORM_STEP_NAMES: Record<number, string> = {
+  1: "contact",
+  2: "celebration",
+  3: "venue_date_guests",
+  4: "vision_investment",
+};
+
 export default function InquirePage() {
   const [step, setStep] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
   
   const [formData, setFormData] = useState<FormData>({
     celebrationType: "",
@@ -104,6 +115,53 @@ export default function InquirePage() {
     extra: startedContact ? { stepOrder: "contact_first", venueUndecided: formData.venueUndecided || undefined } : {},
   });
 
+  // Form funnel tracking (same events as the reserve form): FormView when the form
+  // is on screen, FormStart on the first tap or focus, FormStep as each step is
+  // finished. Custom events only; they never count as a Lead.
+  const formViewFired = useRef(false);
+  const formStartFired = useRef(false);
+
+  useEffect(() => {
+    const formArea = containerRef.current;
+    if (!formArea) return;
+
+    const viewObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !formViewFired.current) {
+          formViewFired.current = true;
+          trackMetaFormEvent("FormView", { page: pathname ?? "" });
+          viewObserver.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    viewObserver.observe(formArea);
+
+    const onFirstInteract = () => {
+      if (formStartFired.current) return;
+      formStartFired.current = true;
+      trackMetaFormEvent("FormStart", { page: pathname ?? "" });
+      formArea.removeEventListener("pointerdown", onFirstInteract);
+      formArea.removeEventListener("focusin", onFirstInteract);
+    };
+    formArea.addEventListener("pointerdown", onFirstInteract);
+    formArea.addEventListener("focusin", onFirstInteract);
+
+    return () => {
+      viewObserver.disconnect();
+      formArea.removeEventListener("pointerdown", onFirstInteract);
+      formArea.removeEventListener("focusin", onFirstInteract);
+    };
+  }, [pathname]);
+
+  const trackStepDone = (stepNumber: number) => {
+    trackMetaFormEvent("FormStep", {
+      step_number: stepNumber,
+      step_name: FORM_STEP_NAMES[stepNumber] ?? `step_${stepNumber}`,
+      page: pathname ?? "",
+    });
+  };
+
   const isInitialMount = useRef(true);
 
   // Handle GSAP animation between steps
@@ -136,7 +194,10 @@ export default function InquirePage() {
   }, [step, reviewing]);
 
   const nextStep = () => {
-    if (step < 4) setStep(step + 1);
+    if (step < 4) {
+      trackStepDone(step);
+      setStep(step + 1);
+    }
   };
 
   const prevStep = () => {
@@ -158,7 +219,7 @@ export default function InquirePage() {
         const uploadPromises = attachments.map(async (file) => {
           try {
             const form = new FormData();
-            form.append("file", file);
+            form.append("file", await shrinkPhoto(file));
             const uploadRes = await fetch("/api/leads/upload", {
               method: "POST",
               body: form,
@@ -515,7 +576,7 @@ export default function InquirePage() {
 
           {/* STEP 4: Budget (required), then vision and photos (optional), then submit */}
           {step === 4 && !reviewing && (
-            <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (formData.investment) setReviewing(true); }}>
+            <form className="step-content" onSubmit={(e) => { e.preventDefault(); if (formData.investment) { trackStepDone(4); setReviewing(true); } }}>
               <div className="mb-10">
                 <span className="text-gold font-display text-lg mb-3 block">04</span>
                 <h1 className="font-display text-4xl sm:text-5xl text-ink mb-4 leading-tight">Let&rsquo;s Talk About Your Vision &amp; Investment</h1>

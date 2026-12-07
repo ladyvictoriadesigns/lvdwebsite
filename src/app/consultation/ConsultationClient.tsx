@@ -8,6 +8,7 @@ import Image from "next/image";
 import { media } from "@/lib/media-slots";
 import { INQUIRY_INVESTMENTS } from "@/data/inquiry-investments";
 import { submitLead } from "@/lib/lead-submit";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { useLeadDraft } from "@/lib/use-lead-draft";
 import { useRouter } from "next/navigation";
 
@@ -97,7 +98,7 @@ export default function ConsultationClient() {
         for (const file of attachments) {
           try {
             const form = new FormData();
-            form.append("file", file);
+            form.append("file", await shrinkPhoto(file));
             const uploadRes = await fetch("/api/leads/upload", {
               method: "POST",
               body: form,

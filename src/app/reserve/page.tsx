@@ -9,6 +9,7 @@ import Magnetic from "@/components/Magnetic";
 import { media } from "@/lib/media-slots";
 import { INQUIRY_INVESTMENTS } from "@/data/inquiry-investments";
 import { submitLead } from "@/lib/lead-submit";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { trackMetaFormEvent } from "@/lib/meta-pixel";
 import { useLeadDraft } from "@/lib/use-lead-draft";
 
@@ -258,7 +259,7 @@ export default function ReservePage() {
         for (const file of attachments) {
           try {
             const form = new FormData();
-            form.append("file", file);
+            form.append("file", await shrinkPhoto(file));
             const uploadRes = await fetch("/api/leads/upload", {
               method: "POST",
               body: form,
