@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         <section className={sectionClass} aria-labelledby="business-contact">
           <h2 id="business-contact" className={headingClass}>Business contact</h2>
           <address className={`${paragraphClass} not-italic`}>
-            Lady Victoria Designs · Brandywine, Maryland<br />
+            Lady Victoria Designs · White Plains, Maryland<br />
             Phone: <a className="underline underline-offset-4 hover:text-gold" href="tel:+13013120332">+1 301-312-0332</a><br />
             Website: <a className="underline underline-offset-4 hover:text-gold" href="https://www.ladyvictoriadesigns.com">ladyvictoriadesigns.com</a>
           </address>
